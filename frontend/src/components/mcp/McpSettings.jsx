@@ -1,10 +1,10 @@
 import {useEffect, useState} from "react";
-import {btnDanger, btnPrimary, sectionLabel} from "../utils/menuStyles.js";
-import {brandPaths} from "../utils/brandPaths.js";
-import {apiFetch} from "../utils/client.js";
-import BrandIcon from "./BrandIcon.jsx";
-import ConfirmDialog from "./ConfirmDialog.jsx";
-import Icon from "./Icon.jsx";
+import {btnDanger, btnPrimary, sectionLabel} from "../../utils/menuStyles.js";
+import {brandPaths} from "../../utils/brandPaths.js";
+import {apiFetch} from "../../utils/client.js";
+import BrandIcon from "../../ui/BrandIcon.jsx";
+import ConfirmDialog from "../dialogs/ConfirmDialog.jsx";
+import Icon from "../../ui/Icon.jsx";
 
 const MCP_URL = `${import.meta.env.VITE_API_URL}/mcp`;
 

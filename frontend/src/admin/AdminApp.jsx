@@ -1,7 +1,7 @@
 import {Navigate, NavLink, Route, Routes, useNavigate} from "react-router";
 import {useAuth} from "../auth/AuthContext.jsx";
-import Brand from "../components/Brand.jsx";
-import Icon from "../components/Icon.jsx";
+import Brand from "../ui/Brand.jsx";
+import Icon from "../ui/Icon.jsx";
 import {badge, iconButton, navItem, navItemActive} from "../utils/menuStyles.js";
 import Avatar from "./Avatar.jsx";
 import Collaborations from "./Collaborations.jsx";

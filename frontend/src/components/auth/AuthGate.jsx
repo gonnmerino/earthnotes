@@ -1,4 +1,4 @@
-import {useAuth} from "../auth/AuthContext.jsx";
+import {useAuth} from "../../auth/AuthContext.jsx";
 import AuthPage from "./AuthPage.jsx";
 
 export default function AuthGate({children}) {

@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from "react";
-import {btnDanger, btnSoft, dialogTitle, modal, sectionLabel} from "../utils/menuStyles.js";
-import {apiFetch} from "../utils/client.js";
+import {btnDanger, btnSoft, dialogTitle, modal, sectionLabel} from "../../utils/menuStyles.js";
+import {apiFetch} from "../../utils/client.js";
 import ConfirmDialog from "./ConfirmDialog.jsx";
 
 export default function TrashDialog({open, onClose, onRestore}) {

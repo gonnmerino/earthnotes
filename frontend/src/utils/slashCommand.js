@@ -1,6 +1,6 @@
 import {Extension, ReactRenderer} from "@tiptap/react";
 import Suggestion from "@tiptap/suggestion";
-import {SlashMenu} from "../components/SlashMenu.jsx";
+import {SlashMenu} from "../components/editor/SlashMenu.jsx";
 
 const cmd = (accion) => ({editor, range}) =>
   accion(editor.chain().focus().deleteRange(range)).run();

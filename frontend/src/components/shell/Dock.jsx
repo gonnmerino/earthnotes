@@ -1,9 +1,9 @@
 import {useState} from "react";
-import {useAuth} from "../auth/AuthContext.jsx";
-import {glass, menuItemActive, menuSurface, menuTitle, navItem, navItemActive, sectionLabel} from "../utils/menuStyles.js";
-import Icon from "./Icon.jsx";
-import SettingsDialog from "./SettingsDialog.jsx";
-import TrashDialog from "./TrashDialog.jsx";
+import {useAuth} from "../../auth/AuthContext.jsx";
+import {glass, menuItemActive, menuSurface, menuTitle, navItem, navItemActive, sectionLabel} from "../../utils/menuStyles.js";
+import Icon from "../../ui/Icon.jsx";
+import SettingsDialog from "../dialogs/SettingsDialog.jsx";
+import TrashDialog from "../dialogs/TrashDialog.jsx";
 
 const row = "flex h-11 w-full cursor-pointer items-center gap-3 rounded-ui px-4 text-left transition-colors duration-300 hover:bg-ink/[0.06]";
 

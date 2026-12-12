@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from "react";
-import {glass, navItem, navItemActive} from "../utils/menuStyles.js";
-import Icon from "./Icon.jsx";
+import {glass, navItem, navItemActive} from "../../utils/menuStyles.js";
+import Icon from "../../ui/Icon.jsx";
 
 export default function SearchDialog({notes, onSelect, onClose}) {
   const dialogRef = useRef(null);

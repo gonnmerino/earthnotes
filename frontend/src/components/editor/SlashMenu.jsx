@@ -1,6 +1,6 @@
 import {forwardRef, useEffect, useImperativeHandle, useRef, useState} from "react";
-import {menuItemActive, menuItemCompact, menuSurface, menuTitle, sectionLabel} from "../utils/menuStyles.js";
-import MenuIcon from "./MenuIcon.jsx";
+import {menuItemActive, menuItemCompact, menuSurface, menuTitle, sectionLabel} from "../../utils/menuStyles.js";
+import MenuIcon from "../../ui/MenuIcon.jsx";
 
 export const SlashMenu = forwardRef((props, ref) => {
 

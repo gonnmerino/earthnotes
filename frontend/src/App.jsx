@@ -1,13 +1,13 @@
 import './App.css'
-import Sidebar from "./components/Sidebar.jsx";
-import NoteView from "./components/NoteView.jsx";
+import Sidebar from "./components/shell/Sidebar.jsx";
+import NoteView from "./components/editor/NoteView.jsx";
 import {useCallback, useEffect, useRef, useState} from "react";
-import Home from "./components/Home.jsx";
-import Calendar from "./components/Calendar.jsx";
+import Home from "./components/home/Home.jsx";
+import Calendar from "./components/calendar/Calendar.jsx";
 import {apiFetch} from "./utils/client.js";
-import ConfirmDialog from "./components/ConfirmDialog.jsx";
-import Dock from "./components/Dock.jsx";
-import SearchDialog from "./components/SearchDialog.jsx";
+import ConfirmDialog from "./components/dialogs/ConfirmDialog.jsx";
+import Dock from "./components/shell/Dock.jsx";
+import SearchDialog from "./components/dialogs/SearchDialog.jsx";
 import {useMatch, useNavigate} from "react-router";
 
 const SYNC_INTERVAL_MS = 10000

@@ -1,5 +1,5 @@
 import {useEffect, useRef} from "react";
-import {btnDanger, btnPrimary, btnSoft, dialogTitle, glass, input, modal, sectionLabel} from "../utils/menuStyles.js";
+import {btnDanger, btnPrimary, btnSoft, dialogTitle, glass, input, modal, sectionLabel} from "../../utils/menuStyles.js";
 
 const PERIODS = ["mañana", "tarde", "noche"];
 

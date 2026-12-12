@@ -1,6 +1,6 @@
-import Popover from "./Popover.jsx";
-import {btnPrimary, btnSoft, sectionLabel} from "../utils/menuStyles.js";
-import {EXPORT_FIELDS} from "../utils/exportOptions.js";
+import Popover from "../../ui/Popover.jsx";
+import {btnPrimary, btnSoft, sectionLabel} from "../../utils/menuStyles.js";
+import {EXPORT_FIELDS} from "../../utils/exportOptions.js";
 
 function Row({label, checked, onToggle}) {
   return (

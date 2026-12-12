@@ -1,5 +1,5 @@
-import {useAuth} from "../auth/AuthContext.jsx";
-import {pageTitle} from "../utils/menuStyles.js";
+import {useAuth} from "../../auth/AuthContext.jsx";
+import {pageTitle} from "../../utils/menuStyles.js";
 
 const dateFormat = new Intl.DateTimeFormat("es", {day: "numeric", month: "long", year: "numeric"});
 

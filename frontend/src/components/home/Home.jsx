@@ -1,10 +1,10 @@
 import {useEffect, useRef, useState} from "react";
-import {useAuth} from "../auth/AuthContext.jsx";
-import {apiFetch} from "../utils/client.js";
-import {pageTitle, press, sectionLabel} from "../utils/menuStyles.js";
+import {useAuth} from "../../auth/AuthContext.jsx";
+import {apiFetch} from "../../utils/client.js";
+import {pageTitle, press, sectionLabel} from "../../utils/menuStyles.js";
 import ChangeIsland from "./ChangeIsland.jsx";
-import Icon from "./Icon.jsx";
-import TopBar from "./TopBar.jsx";
+import Icon from "../../ui/Icon.jsx";
+import TopBar from "../shell/TopBar.jsx";
 
 const today = () => {
   const text = new Intl.DateTimeFormat("es-AR", {weekday: "long", day: "numeric", month: "long"}).format(new Date());

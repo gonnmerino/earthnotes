@@ -2,7 +2,7 @@ import {useState} from "react";
 import {useAuth} from "../auth/AuthContext.jsx";
 import {apiFetch} from "../utils/client.js";
 import {badge, btnDanger, btnSoft} from "../utils/menuStyles.js";
-import ConfirmDialog from "../components/ConfirmDialog.jsx";
+import ConfirmDialog from "../components/dialogs/ConfirmDialog.jsx";
 import Avatar from "./Avatar.jsx";
 import Header from "./Header.jsx";
 import Pager from "./Pager.jsx";

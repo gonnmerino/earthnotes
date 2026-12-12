@@ -1,10 +1,10 @@
-import {iconButton, menuItemCompact, menuSurface, menuTitle, navItem, navItemActive, sectionLabel} from "../utils/menuStyles.js";
-import {useAuth} from "../auth/AuthContext.jsx";
+import {iconButton, menuItemCompact, menuSurface, menuTitle, navItem, navItemActive, sectionLabel} from "../../utils/menuStyles.js";
+import {useAuth} from "../../auth/AuthContext.jsx";
 import {useState} from "react";
-import Brand from "./Brand.jsx";
-import Icon from "./Icon.jsx";
-import SettingsDialog from "./SettingsDialog.jsx";
-import TrashDialog from "./TrashDialog.jsx";
+import Brand from "../../ui/Brand.jsx";
+import Icon from "../../ui/Icon.jsx";
+import SettingsDialog from "../dialogs/SettingsDialog.jsx";
+import TrashDialog from "../dialogs/TrashDialog.jsx";
 
 const noteButton = "flex h-11 cursor-pointer items-center gap-3 rounded-ui text-left text-sm font-bold text-ink-soft transition-colors duration-300 hover:text-ink focus-visible:outline-none active:scale-95 active:duration-100";
 

@@ -1,4 +1,4 @@
-import Icon from "../components/Icon.jsx";
+import Icon from "../ui/Icon.jsx";
 
 export default function SearchField({value, onChange, placeholder}) {
   return (

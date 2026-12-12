@@ -1,10 +1,10 @@
 import {useEffect, useMemo, useState, useSyncExternalStore} from "react";
-import {apiFetch} from "../utils/client.js";
-import {btnSoft, pageTitle, sectionLabel} from "../utils/menuStyles.js";
-import ConfirmDialog from "./ConfirmDialog.jsx";
+import {apiFetch} from "../../utils/client.js";
+import {btnSoft, pageTitle, sectionLabel} from "../../utils/menuStyles.js";
+import ConfirmDialog from "../dialogs/ConfirmDialog.jsx";
 import EventSidebar from "./EventSidebar.jsx";
-import Icon from "./Icon.jsx";
-import TopBar from "./TopBar.jsx";
+import Icon from "../../ui/Icon.jsx";
+import TopBar from "../shell/TopBar.jsx";
 
 const WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 const MAX_VISIBLE = 3;

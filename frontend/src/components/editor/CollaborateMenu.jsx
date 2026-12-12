@@ -1,7 +1,7 @@
-import Popover from "./Popover.jsx";
+import Popover from "../../ui/Popover.jsx";
 import {useEffect, useState} from "react";
-import {apiFetch} from "../utils/client.js";
-import {btnPrimary, btnSoft, input, menuIcon, sectionLabel} from "../utils/menuStyles.js";
+import {apiFetch} from "../../utils/client.js";
+import {btnPrimary, btnSoft, input, menuIcon, sectionLabel} from "../../utils/menuStyles.js";
 
 const ROLE_LABELS = {editor: "Editor", lector: "Lector"};
 

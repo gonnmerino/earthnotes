@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from "react";
 import {apiFetch} from "../utils/client.js";
 import {sectionLabel} from "../utils/menuStyles.js";
-import Icon from "../components/Icon.jsx";
+import Icon from "../ui/Icon.jsx";
 import Avatar from "./Avatar.jsx";
 import Header from "./Header.jsx";
 import {ago, dayLabel} from "./format.js";

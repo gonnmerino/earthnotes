@@ -1,7 +1,7 @@
 import {useState} from "react";
-import {useAuth} from "../auth/AuthContext.jsx";
-import {btnPrimary, input, pageTitle, sectionLabel} from "../utils/menuStyles.js";
-import Brand from "./Brand.jsx";
+import {useAuth} from "../../auth/AuthContext.jsx";
+import {btnPrimary, input, pageTitle, sectionLabel} from "../../utils/menuStyles.js";
+import Brand from "../../ui/Brand.jsx";
 
 export default function AuthPage() {
   const {login, register} = useAuth();

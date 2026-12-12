@@ -1,7 +1,7 @@
 import {useEffect, useLayoutEffect, useRef, useState} from "react";
 import {createPortal} from "react-dom";
-import {menuSurface, menuItem, menuTitle} from "../utils/menuStyles.js";
-import MenuIcon from "./MenuIcon.jsx";
+import {menuSurface, menuItem, menuTitle} from "../../utils/menuStyles.js";
+import MenuIcon from "../../ui/MenuIcon.jsx";
 
 const ACTIONS = [
   {title: "Agregar columna a la izquierda", icon: "arrowLeft", run: (c) => c.addColumnBefore()},

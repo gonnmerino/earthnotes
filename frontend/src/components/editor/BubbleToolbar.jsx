@@ -1,10 +1,10 @@
 import {useEffect, useState} from "react";
 import {useEditorState} from "@tiptap/react";
 import {BubbleMenu} from "@tiptap/react/menus";
-import {menuSurface, menuItem, menuItemActive, menuTitle, sectionLabel, tool, toolIdle, toolOn} from "../utils/menuStyles.js";
-import {ITEMS} from "../utils/slashCommand.js";
-import Icon from "./Icon.jsx";
-import MenuIcon from "./MenuIcon.jsx";
+import {menuSurface, menuItem, menuItemActive, menuTitle, sectionLabel, tool, toolIdle, toolOn} from "../../utils/menuStyles.js";
+import {ITEMS} from "../../utils/slashCommand.js";
+import Icon from "../../ui/Icon.jsx";
+import MenuIcon from "../../ui/MenuIcon.jsx";
 
 const BLOCK_ITEMS = ITEMS.filter((item) => item.group !== "Formato");
 

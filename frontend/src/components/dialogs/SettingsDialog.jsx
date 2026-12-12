@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from "react";
-import {btnSoft, dialogTitle, modal, navItem, navItemActive} from "../utils/menuStyles.js";
-import Icon from "./Icon.jsx";
-import McpSettings from "./McpSettings.jsx";
+import {btnSoft, dialogTitle, modal, navItem, navItemActive} from "../../utils/menuStyles.js";
+import Icon from "../../ui/Icon.jsx";
+import McpSettings from "../mcp/McpSettings.jsx";
 
 const TABS = [
   {id: "connections", label: "Conexiones", icon: "link", Panel: McpSettings},

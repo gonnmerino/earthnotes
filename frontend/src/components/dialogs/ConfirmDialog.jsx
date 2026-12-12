@@ -1,5 +1,5 @@
 import {useEffect, useRef} from "react";
-import {btnDanger, btnPrimary, btnSoft, dialogTitle, modal, sectionLabel} from "../utils/menuStyles.js";
+import {btnDanger, btnPrimary, btnSoft, dialogTitle, modal, sectionLabel} from "../../utils/menuStyles.js";
 
 export default function ConfirmDialog({
   open,

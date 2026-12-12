@@ -4,8 +4,8 @@ import './index.css'
 import App from './App.jsx'
 import AdminApp from './admin/AdminApp.jsx'
 import {AuthProvider} from './auth/AuthContext.jsx'
-import AuthGate from './components/AuthGate.jsx'
-import PublicNote from './PublicNote.jsx'
+import AuthGate from './components/auth/AuthGate.jsx'
+import PublicNote from './pages/PublicNote.jsx'
 import {BrowserRouter, Route, Routes} from "react-router";
 
 createRoot(document.getElementById('root')).render(

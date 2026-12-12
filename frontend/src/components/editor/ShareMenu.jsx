@@ -1,6 +1,6 @@
-import Popover from "./Popover.jsx";
+import Popover from "../../ui/Popover.jsx";
 import {useState} from "react";
-import {btnPrimary, btnSoft, input, sectionLabel} from "../utils/menuStyles.js";
+import {btnPrimary, btnSoft, input, sectionLabel} from "../../utils/menuStyles.js";
 
 export default function ShareMenu({link, role, onClose}) {
   const [copied, setCopied] = useState(false);

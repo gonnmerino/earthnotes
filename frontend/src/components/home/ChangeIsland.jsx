@@ -1,7 +1,7 @@
 import {useState} from "react";
-import {apiFetch} from "../utils/client.js";
-import {press} from "../utils/menuStyles.js";
-import Icon from "./Icon.jsx";
+import {apiFetch} from "../../utils/client.js";
+import {press} from "../../utils/menuStyles.js";
+import Icon from "../../ui/Icon.jsx";
 
 const action = `${press} h-11 shrink-0 cursor-pointer rounded-ui bg-on-ink/15 px-4 text-sm font-bold hover:bg-on-ink/25 disabled:cursor-default disabled:opacity-40`;
 

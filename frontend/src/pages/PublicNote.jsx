@@ -6,9 +6,9 @@ import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
 import {TableKit} from "@tiptap/extension-table";
 import {Markdown} from "@tiptap/markdown";
-import {apiFetch} from "./utils/client.js";
-import {btnPrimary, pageTitle} from "./utils/menuStyles.js";
-import Brand from "./components/Brand.jsx";
+import {apiFetch} from "../utils/client.js";
+import {btnPrimary, pageTitle} from "../utils/menuStyles.js";
+import Brand from "../ui/Brand.jsx";
 
 export default function PublicNote() {
   const token = window.location.pathname.replace(/^\/view\//, "");

@@ -1,4 +1,4 @@
-import Icon from "../components/Icon.jsx";
+import Icon from "../ui/Icon.jsx";
 
 const pageButton = "grid h-11 w-11 cursor-pointer place-items-center rounded-ui bg-tint text-ink-soft transition-all duration-500 ease-expo hover:text-ink active:scale-90 active:duration-100 disabled:cursor-default disabled:opacity-40"
 

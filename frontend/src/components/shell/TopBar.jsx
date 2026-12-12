@@ -1,4 +1,4 @@
-import Brand from "./Brand.jsx";
+import Brand from "../../ui/Brand.jsx";
 
 export default function TopBar({sidebarOpen, onOpenSidebar, children}) {
   return (

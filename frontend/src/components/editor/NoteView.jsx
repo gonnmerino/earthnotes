@@ -1,14 +1,14 @@
 import {useEffect, useState} from "react";
 import * as Y from "yjs";
-import {btnPrimary, btnSoft, pageTitle} from "../utils/menuStyles.js";
-import Tiptap from "../Tiptap.jsx";
-import Icon from "./Icon.jsx";
+import {btnPrimary, btnSoft, pageTitle} from "../../utils/menuStyles.js";
+import Tiptap from "./Tiptap.jsx";
+import Icon from "../../ui/Icon.jsx";
 import CollaborateMenu from "./CollaborateMenu.jsx";
 import ExportMenu from "./ExportMenu.jsx";
 import PrintHeader from "./PrintHeader.jsx";
-import {loadExportOptions, saveExportOptions} from "../utils/exportOptions.js";
+import {loadExportOptions, saveExportOptions} from "../../utils/exportOptions.js";
 import ShareMenu from "./ShareMenu.jsx";
-import TopBar from "./TopBar.jsx";
+import TopBar from "../shell/TopBar.jsx";
 
 function NoteEditor({note, changeName, changeContent, changeDescription, saveTitle, onPersistedChange, exportOptions, focusEditor}) {
   const [ydoc] = useState(() => new Y.Doc());
