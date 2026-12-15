@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 dist
+frontend/public/models
 dist-ssr
 *.local
 .env

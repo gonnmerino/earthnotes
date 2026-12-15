@@ -50,7 +50,7 @@ export default function Dock({visible, view, notes, activeId, onOpenSidebar, onH
       <div
         inert={!visible}
         onKeyDown={(e) => e.key === "Escape" && closePanel()}
-        className={`absolute inset-x-2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-10 print:hidden mx-auto flex flex-col gap-2 transition duration-800 ease-spring lg:inset-x-0 lg:bottom-6 lg:w-fit ${visible ? "" : "translate-y-8 scale-90 opacity-0"}`}
+        className={`absolute inset-x-2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] ${notesOpen || userOpen ? "z-30" : "z-10"} print:hidden mx-auto flex flex-col gap-2 transition duration-800 ease-spring lg:inset-x-0 lg:bottom-6 lg:w-fit ${visible ? "" : "translate-y-8 scale-90 opacity-0"}`}
       >
         {(notesOpen || userOpen) && <div onClick={closePanel} onMouseEnter={notesOpen ? closePanel : undefined} aria-hidden="true" className="fixed inset-0"/>}
         {userOpen && (
@@ -84,7 +84,7 @@ export default function Dock({visible, view, notes, activeId, onOpenSidebar, onH
         </div>
         </div>
         <nav aria-label="Principal" className={`${glass} relative flex items-center gap-1 rounded-ui p-2 max-lg:gap-1`}>
-          <button type="button" onPointerEnter={leaveNotes} onClick={togglePanel("user")} aria-label="Cuenta" aria-expanded={userOpen} className={`grid h-11 w-11 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-ui text-sm font-extrabold hover:bg-ink/[0.08] max-lg:hidden ${userOpen ? "bg-ink/[0.08] text-ink" : "bg-ink/[0.08] text-ink-soft"}`}>
+          <button type="button" onPointerEnter={leaveNotes} onClick={togglePanel("user")} aria-label="Cuenta" aria-expanded={userOpen} className={`grid h-11 w-11 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-ui text-sm font-extrabold hover:bg-ink/[0.08] max-lg:h-14 max-lg:w-12 ${userOpen ? "bg-ink/[0.08] text-ink" : "bg-ink/[0.08] text-ink-soft"}`}>
             {user.avatar_id ? <img src={avatarSrc(user.avatar_id)} alt="" className="size-full object-cover"/> : user.name.charAt(0).toUpperCase()}
           </button>
           <button type="button" onPointerEnter={leaveNotes} onClick={onOpenSidebar} aria-label="Mostrar barra lateral" className={`${item} max-lg:hidden lg:w-11 lg:justify-center lg:px-0`}>

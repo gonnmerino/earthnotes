@@ -6,7 +6,7 @@ import { seoPlugin } from './seo.js'
 
 const escapeXml = (text) => text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
 
-const faviconSvg = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1C1C1B"/><text x="32" y="33" text-anchor="middle" dominant-baseline="central" font-family="Manrope, system-ui, 'Segoe UI', Arial, sans-serif" font-size="40" font-weight="800" fill="#FFFFFF">${escapeXml(brand.mark)}</text></svg>`
+const faviconSvg = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1C1C1B"/><path transform="translate(13 13) scale(0.38)" d="${brand.markPath}" fill="#FFFFFF"/></svg>`
 
 function brandPlugin() {
   return {

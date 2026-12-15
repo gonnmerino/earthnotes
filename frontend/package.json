@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
+    "model": "node scripts/download-vosk-model.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

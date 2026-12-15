@@ -13,7 +13,7 @@ ENV VITE_API_URL=$VITE_API_URL
 ENV VITE_HOCUSPOCUS_URL=$VITE_HOCUSPOCUS_URL
 ENV VITE_SITE_URL=$VITE_SITE_URL
 
-RUN bun run build
+RUN bun run model && bun run build
 
 FROM nginx:alpine
 

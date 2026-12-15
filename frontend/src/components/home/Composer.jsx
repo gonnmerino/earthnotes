@@ -70,7 +70,7 @@ export default function Composer({onResult, onNotesChanged, onFocusChange}) {
   };
 
   const toggleDictation = () => {
-    if (speech.listening) speech.stop();
+    if (speech.listening || speech.preparing) speech.stop();
     else speech.start(text);
   };
 
@@ -102,9 +102,9 @@ export default function Composer({onResult, onNotesChanged, onFocusChange}) {
             onClick={toggleDictation}
             onMouseDown={(event) => event.preventDefault()}
             disabled={pending}
-            aria-label={speech.listening ? "Dejar de dictar" : "Dictar por voz"}
-            aria-pressed={speech.listening}
-            className={`${press} grid size-11 shrink-0 cursor-pointer place-items-center rounded-ui disabled:cursor-default disabled:opacity-30 lg:absolute lg:right-4 lg:top-4 bg-ink text-on-ink ${speech.listening ? "animate-pulse ring-4 ring-ink/20" : ""}`}
+            aria-label={speech.listening || speech.preparing ? "Dejar de dictar" : "Dictar por voz"}
+            aria-pressed={speech.listening || speech.preparing}
+            className={`${press} grid size-11 shrink-0 cursor-pointer place-items-center rounded-ui disabled:cursor-default disabled:opacity-30 lg:absolute lg:right-4 lg:top-4 bg-ink text-on-ink ${speech.listening || speech.preparing ? "animate-pulse ring-4 ring-ink/20" : ""}`}
           >
             <Icon name="mic"/>
           </button>
@@ -129,6 +129,7 @@ export default function Composer({onResult, onNotesChanged, onFocusChange}) {
           ))}
         </div>
       )}
+      {speech.preparing && <p role="status" className="text-center text-sm text-ink-faint">Preparando el dictado… la primera vez tarda unos segundos</p>}
       {(error ?? speech.error) && <p role="alert" className="text-center text-sm text-red-600">{error ?? speech.error}</p>}
     </>
   );
