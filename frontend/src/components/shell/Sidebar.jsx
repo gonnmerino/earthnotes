@@ -28,7 +28,7 @@ export default function Sidebar({open, view, notes, activeId, onClose, onSearch,
         <div className={`flex h-full w-full flex-col p-3 transition-[translate,opacity] duration-800 ease-expo lg:w-72 lg:pr-0 ${open ? "" : "lg:-translate-x-full lg:opacity-0"}`}>
           <div className="flex min-h-0 flex-1 flex-col rounded-ui border border-line bg-surface p-2 shadow-soft lg:bg-surface/80">
             <header className="flex items-center justify-between gap-3 py-2 pl-2">
-              <Brand/>
+              <Brand alwaysName/>
               <button type="button" onClick={onClose} aria-label="Ocultar barra lateral" className={iconButton}>
                 <Icon name="panel"/>
               </button>

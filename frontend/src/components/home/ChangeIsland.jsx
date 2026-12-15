@@ -1,18 +1,30 @@
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import {apiFetch} from "../../utils/client.js";
 import {press} from "../../utils/menuStyles.js";
 import Icon from "../../ui/Icon.jsx";
 
-const action = `${press} h-11 shrink-0 cursor-pointer rounded-ui bg-on-ink/15 px-4 text-sm font-bold hover:bg-on-ink/25 disabled:cursor-default disabled:opacity-40`;
+const VISIBLE_MS = 9000;
+const EMPTY_VISIBLE_MS = 4000;
+
+const action = `${press} h-8 shrink-0 cursor-pointer rounded-ui bg-tint px-3 text-xs font-bold text-ink-soft hover:bg-line hover:text-ink disabled:cursor-default disabled:opacity-40`;
 
 export default function ChangeIsland({result, onResult, onOpenNote, onOpenCalendar, onUndone}) {
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState(null);
+  const [paused, setPaused] = useState(false);
+
+  const empty = result?.changes.length === 0;
+
+  useEffect(() => {
+    if (!result || paused || busyId) return;
+    const timer = setTimeout(() => onResult(null), empty ? EMPTY_VISIBLE_MS : VISIBLE_MS);
+    return () => clearTimeout(timer);
+  }, [result, paused, busyId, empty, onResult]);
 
   if (!result) return null;
 
-  if (result.changes.length === 0) {
-    return <p className="text-sm text-ink-faint">No anoté nada en tus notas.</p>;
+  if (empty) {
+    return <p role="status" className="mx-auto w-fit animate-island rounded-ui bg-surface px-4 py-2 text-sm font-semibold text-ink-faint shadow-soft ring-1 ring-line">No anoté nada en tus notas.</p>;
   }
 
   const undo = async (change) => {
@@ -39,23 +51,30 @@ export default function ChangeIsland({result, onResult, onOpenNote, onOpenCalend
   const total = result.changes.length;
 
   return (
-    <section aria-label="Último resultado" className="origin-top animate-island rounded-ui bg-ink p-2 text-on-ink shadow-lift">
-      <header className="flex items-center gap-3 px-4 py-3">
-        <span className="grid h-9 w-9 animate-pop place-items-center rounded-ui bg-on-ink text-ink">
-          <Icon name="check"/>
-        </span>
-        <h2 className="font-bold">Listo, anoté {total} {total === 1 ? "cambio" : "cambios"}</h2>
+    <section
+      role="status"
+      aria-label="Último resultado"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+      className="mx-auto w-full max-w-sm origin-top animate-island rounded-ui bg-surface p-1.5 text-ink shadow-lift ring-1 ring-line"
+    >
+      <header className="flex items-center gap-2 py-1 pl-3 pr-1">
+        <Icon name="check" size={16}/>
+        <h2 className="min-w-0 flex-1 truncate text-sm font-bold">Anoté {total} {total === 1 ? "cambio" : "cambios"}</h2>
+        <button type="button" onClick={() => onResult(null)} aria-label="Cerrar" className={`${press} grid size-8 shrink-0 cursor-pointer place-items-center rounded-ui text-ink-faint hover:bg-ink/[0.06] hover:text-ink`}>
+          <Icon name="close" size={16}/>
+        </button>
       </header>
 
       <ul>
         {result.changes.map((change) => (
-          <li key={change.note_id} className="flex flex-wrap items-center gap-3 rounded-ui px-4 py-3 transition-colors duration-300 hover:bg-on-ink/10">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-ui bg-on-ink/15">
-              <Icon name={change.type === "calendar" ? "calendar" : "file"}/>
-            </span>
-            <div className="min-w-0 flex-1 basis-40">
+          <li key={change.note_id} className="flex flex-wrap items-center gap-2 rounded-ui py-1.5 pl-3 pr-1.5">
+            <Icon name={change.type === "calendar" ? "calendar" : "file"} size={16}/>
+            <div className="min-w-0 flex-1 basis-32">
               <p className="truncate text-sm font-bold">{change.title || "Sin título"}</p>
-              <p className="truncate text-xs font-semibold text-on-ink/70">
+              <p className="truncate text-xs font-semibold text-ink-faint">
                 {change.undone ? "Cambio deshecho" : `${change.created ? "Nota nueva · " : ""}${change.lines.join(" · ")}`}
               </p>
             </div>
@@ -73,7 +92,7 @@ export default function ChangeIsland({result, onResult, onOpenNote, onOpenCalend
         ))}
       </ul>
 
-      {error && <p role="alert" className="px-4 py-3 text-sm font-semibold">{error}</p>}
+      {error && <p role="alert" className="px-3 py-2 text-xs font-semibold text-red-600">{error}</p>}
     </section>
   );
 }
