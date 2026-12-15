@@ -23,6 +23,10 @@ export const UsersEntity = new EntitySchema({
       type: 'text',
       default: 'user',
     },
+    avatar_id: {
+      type: 'text',
+      nullable: true,
+    },
     banned_at: {
       type: 'timestamptz',
       nullable: true,

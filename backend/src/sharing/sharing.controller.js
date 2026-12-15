@@ -54,6 +54,31 @@ export class SharingController {
     return this.sharingService.listMembers(req.user.id, id);
   }
 
+  @Get('notes/:id/requests')
+  @Bind(Req(), Param('id'))
+  async listRequests(req, id) {
+    return this.sharingService.listRequests(req.user.id, id);
+  }
+
+  @Post('notes/:id/requests/:userId')
+  @HttpCode(200)
+  @Bind(Req(), Param('id'), Param('userId'))
+  async acceptRequest(req, id, userId) {
+    return this.sharingService.acceptRequest(req.user.id, id, userId);
+  }
+
+  @Delete('notes/:id/requests/:userId')
+  @Bind(Req(), Param('id'), Param('userId'))
+  async rejectRequest(req, id, userId) {
+    return this.sharingService.rejectRequest(req.user.id, id, userId);
+  }
+
+  @Delete('notes/:id/leave')
+  @Bind(Req(), Param('id'))
+  async leaveNote(req, id) {
+    return this.sharingService.leaveNote(req.user.id, id);
+  }
+
   @Delete('notes/:id/members/:userId')
   @Bind(Req(), Param('id'), Param('userId'))
   async removeMember(req, id, userId) {

@@ -48,6 +48,7 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
   const [reloadKey, setReloadKey] = useState(0);
   const [toDelete, setToDelete] = useState(null);
   const [form, setForm] = useState(() => emptyForm(toKey(new Date())));
+  const [mode, setMode] = useState("new");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -93,30 +94,47 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
 
   const changeForm = (changes) => setForm((prev) => ({...prev, ...changes}));
 
-  const startEdit = (event) => {
+  const formOf = (event) => ({id: event.id, title: event.title, date: event.date, time: event.time ?? "", period: event.period ?? ""});
+
+  const viewEvent = (event) => {
     setError(null);
-    setForm({id: event.id, title: event.title, date: event.date, time: event.time ?? "", period: event.period ?? ""});
+    setForm(formOf(event));
+    setMode("view");
   };
 
-  const cancelEdit = () => {
+  const startEdit = () => setMode("edit");
+
+  const startNew = (date) => {
     setError(null);
-    setForm(emptyForm(form.date));
+    setForm(emptyForm(date));
+    setMode("new");
+  };
+
+  const closeEvent = () => {
+    startNew(form.date);
     setSheetOpen(false);
   };
 
-  const editOnMobile = (event) => {
-    startEdit(event);
+  const cancelEdit = () => {
+    const saved = events.find((event) => event.id === form.id);
+    if (!saved) return closeEvent();
+    viewEvent(saved);
+  };
+
+  const viewOnMobile = (event) => {
+    viewEvent(event);
     setSheetOpen(true);
   };
 
   const addOnMobile = () => {
-    setError(null);
-    setForm(emptyForm(form.date));
+    startNew(form.date);
     setSheetOpen(true);
   };
 
   const pickDay = (key) => {
-    if (form.id === null) changeForm({date: key});
+    if (mode === "edit") return;
+    if (mode === "view") startNew(key);
+    else changeForm({date: key});
   };
 
   const save = async () => {
@@ -147,7 +165,8 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
       setMonthStart(new Date(year, month - 1, 1));
     }
     setReloadKey((key) => key + 1);
-    setForm(emptyForm(form.date));
+    if (mode === "edit") return setMode("view");
+    startNew(form.date);
     setSheetOpen(false);
   };
 
@@ -155,10 +174,7 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
     const res = await apiFetch(`/events/${toDelete.id}`, {method: "DELETE"});
     if (res.ok) {
       setEvents((prev) => prev.filter((event) => event.id !== toDelete.id));
-      if (form.id === toDelete.id) {
-        setForm(emptyForm(form.date));
-        setSheetOpen(false);
-      }
+      if (form.id === toDelete.id) closeEvent();
     }
     setToDelete(null);
   };
@@ -166,7 +182,7 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
   return (
     <>
       <TopBar sidebarOpen={sidebarOpen} onOpenSidebar={onOpenSidebar}/>
-      <div className="flex min-w-0 flex-1 flex-col items-start gap-6 overflow-y-auto px-6 pb-40 pt-2 xl:flex-row">
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-6 overflow-y-auto px-6 pb-32 pt-2 xl:flex-row">
         <section className="flex w-full min-w-0 flex-1 animate-rise flex-col gap-4">
           <header className="flex flex-wrap items-center gap-4">
             <h1 className={pageTitle}>
@@ -179,7 +195,7 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
             </div>
           </header>
 
-          <div className="overflow-hidden rounded-ui border border-line bg-surface shadow-sm">
+          <div className="overflow-hidden rounded-ui border border-line bg-surface shadow-soft">
             <div className="grid grid-cols-7 border-b border-line">
               {WEEKDAYS.map((name) => (
                 <p key={name} className={`${sectionLabel} py-3 text-center md:pl-2 md:pr-3 md:text-right`}>{name}</p>
@@ -227,7 +243,7 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
                             title={event.title}
                             onClick={(e) => {
                               e.stopPropagation();
-                              startEdit(event);
+                              viewEvent(event);
                             }}
                             className={`flex h-7 w-full min-w-0 cursor-pointer items-center gap-1 rounded-ui px-3 text-left text-xs font-bold transition-all duration-500 ease-expo hover:scale-105 active:scale-95 active:duration-100 ${selected ? "bg-ink text-on-ink" : "bg-tint text-ink"}`}
                           >
@@ -269,7 +285,7 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
                 <li key={event.id}>
                   <button
                     type="button"
-                    onClick={() => editOnMobile(event)}
+                    onClick={() => viewOnMobile(event)}
                     className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-ui bg-tint px-4 text-left text-sm font-bold text-ink transition-all duration-500 ease-expo active:scale-95 active:duration-100"
                   >
                     {whenOf(event) && <span className="shrink-0 font-semibold text-ink-soft">{whenOf(event)}</span>}
@@ -283,10 +299,12 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
 
         <EventSidebar
           form={form}
+          mode={mode}
           onChange={changeForm}
           onSave={save}
+          onEdit={startEdit}
           onDelete={() => setToDelete({id: form.id, title: form.title, time: form.time || null, period: form.period || null})}
-          onCancel={cancelEdit}
+          onCancel={mode === "edit" ? cancelEdit : closeEvent}
           saving={saving}
           error={error}
           asModal={isMobile}

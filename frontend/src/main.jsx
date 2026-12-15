@@ -10,7 +10,7 @@ import {BrowserRouter, Route, Routes} from "react-router";
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <BrowserRouter>
+    <BrowserRouter useTransitions={false}>
       <Routes>
         <Route path="/view/*" element={<PublicNote/>}/>
         <Route path="*" element={

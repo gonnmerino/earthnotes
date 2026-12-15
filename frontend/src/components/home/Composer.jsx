@@ -1,0 +1,135 @@
+import {useEffect, useRef, useState} from "react";
+import {apiFetch} from "../../utils/client.js";
+import {press} from "../../utils/menuStyles.js";
+import {isMobileNow} from "../../utils/mobile.js";
+import {useSpeech} from "../../utils/useSpeech.js";
+import Icon from "../../ui/Icon.jsx";
+
+const EXAMPLES = [
+  "Mañana turno con el dentista",
+  "Gasté $8.000 en el súper",
+  "Cena con Ana el viernes",
+  "Renovar el pasaporte",
+  "Idea para el viaje",
+  "Terminé el informe",
+  "El jueves cumple mamá",
+];
+
+const pick = () => [...EXAMPLES].sort(() => Math.random() - 0.5).slice(0, 3);
+
+export default function Composer({onResult, onNotesChanged, onFocusChange}) {
+  const [text, setText] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState(null);
+  const inputRef = useRef(null);
+  const [examples] = useState(pick);
+  const speech = useSpeech(setText);
+
+  useEffect(() => {
+    if (!isMobileNow()) inputRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    const input = inputRef.current;
+    input.style.height = "auto";
+    input.style.height = `${input.scrollHeight}px`;
+  }, [text]);
+
+  const send = async () => {
+    const message = text.trim();
+    if (!message || pending) return;
+
+    speech.stop();
+
+    setPending(true);
+    setError(null);
+    onResult(null);
+    try {
+      const res = await apiFetch("/chat", {method: "POST", body: JSON.stringify({message})});
+      if (res.ok) {
+        const data = await res.json();
+        setText("");
+        onResult({batch_id: data.batch_id, changes: data.changes});
+        onNotesChanged();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error ?? "No se pudo enviar el mensaje");
+      }
+    } catch {
+      setError("No se pudo conectar con el servidor");
+    }
+    setPending(false);
+    if (isMobileNow()) inputRef.current?.blur();
+    else inputRef.current?.focus();
+  };
+
+  const onKeyDown = (event) => {
+    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+    event.preventDefault();
+    send();
+  };
+
+  const toggleDictation = () => {
+    if (speech.listening) speech.stop();
+    else speech.start(text);
+  };
+
+  const suggest = (example) => {
+    setText(example);
+    inputRef.current?.focus();
+  };
+
+  return (
+    <>
+      <section className="relative flex flex-col gap-3 rounded-ui bg-surface p-4 shadow-soft ring-1 ring-line transition-all duration-500 ease-expo focus-within:shadow-lift focus-within:ring-ink/10 max-lg:flex-row max-lg:items-end max-lg:gap-2 max-lg:p-2 max-lg:shadow-lift">
+        <textarea
+          ref={inputRef}
+          rows={1}
+          value={text}
+          readOnly={pending}
+          onChange={(event) => setText(event.target.value)}
+          onKeyDown={onKeyDown}
+          onFocus={() => onFocusChange?.(true)}
+          onBlur={() => onFocusChange?.(false)}
+          aria-label="Contale a tus notas lo que pasó o lo que se viene"
+          placeholder="¿Qué querés anotar?"
+          className="block max-h-48 min-h-12 w-full resize-none border-none bg-transparent px-2 text-base leading-6 text-ink outline-none placeholder:text-ink-faint max-lg:max-h-32 max-lg:min-h-11 max-lg:min-w-0 max-lg:flex-1 max-lg:px-3 max-lg:py-2.5 lg:pr-14"
+        />
+        <div className="flex items-center justify-between gap-3 max-lg:contents">
+          <p className="pl-2 text-xs font-semibold text-ink-faint max-sm:hidden">Enter para enviar · Shift + Enter para otra línea</p>
+          <button
+            type="button"
+            onClick={toggleDictation}
+            onMouseDown={(event) => event.preventDefault()}
+            disabled={pending}
+            aria-label={speech.listening ? "Dejar de dictar" : "Dictar por voz"}
+            aria-pressed={speech.listening}
+            className={`${press} grid size-11 shrink-0 cursor-pointer place-items-center rounded-ui disabled:cursor-default disabled:opacity-30 lg:absolute lg:right-4 lg:top-4 bg-ink text-on-ink ${speech.listening ? "animate-pulse ring-4 ring-ink/20" : ""}`}
+          >
+            <Icon name="mic"/>
+          </button>
+          <button
+            type="button"
+            onClick={send}
+            onMouseDown={(event) => event.preventDefault()}
+            disabled={!text.trim() || pending}
+            aria-label={pending ? "Anotando" : "Anotar"}
+            className={`${press} ml-auto grid size-11 shrink-0 cursor-pointer place-items-center rounded-ui bg-ink text-on-ink disabled:cursor-default disabled:opacity-30 ${pending ? "animate-pulse" : ""}`}
+          >
+            <Icon name="arrowUp"/>
+          </button>
+        </div>
+      </section>
+      {!text && !pending && (
+        <div className="flex flex-wrap justify-center gap-2 max-lg:hidden">
+          {examples.map((example) => (
+            <button key={example} type="button" onClick={() => suggest(example)} className={`${press} h-9 max-w-full cursor-pointer truncate rounded-ui bg-tint px-4 text-sm font-semibold text-ink-soft hover:bg-line`}>
+              {example}
+            </button>
+          ))}
+        </div>
+      )}
+      {(error ?? speech.error) && <p role="alert" className="text-center text-sm text-red-600">{error ?? speech.error}</p>}
+    </>
+  );
+}

@@ -61,7 +61,7 @@ export async function apiFetch(path, options = {}) {
       ...options,
       credentials: "include",
       headers: {
-        ...(options.body ? {"Content-Type": "application/json"} : {}),
+        ...(options.body && !(options.body instanceof FormData) ? {"Content-Type": "application/json"} : {}),
         ...options.headers,
         ...(accessToken ? {Authorization: `Bearer ${accessToken}`} : {}),
       },

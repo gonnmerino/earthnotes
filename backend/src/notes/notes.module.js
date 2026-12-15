@@ -7,11 +7,13 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { NotesEntity } from './notes.entity';
 import { NoteMemberEntity } from '../sharing/note-member.entity';
 import { NoteVersionEntity } from './note-version.entity';
+import { ImagesModule } from '../images/images.module';
 
 @Module({
   imports: [
     AuthModule,
     CollabModule,
+    ImagesModule,
     TypeOrmModule.forFeature([NotesEntity, NoteMemberEntity, NoteVersionEntity]),
   ],
   controllers: [NotesController],

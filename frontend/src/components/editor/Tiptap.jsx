@@ -11,19 +11,76 @@ import {TableKit} from "@tiptap/extension-table";
 import { HocuspocusProvider } from '@hocuspocus/provider'
 import Collaboration from '@tiptap/extension-collaboration'
 import CollaborationCaret from '@tiptap/extension-collaboration-caret'
-import {useEffect, useRef, useState} from 'react'
+import {useCallback, useEffect, useRef, useState} from 'react'
 import { getFreshAccessToken } from '../../utils/client.js'
+import { importUnsplash } from '../../utils/images.js'
+import UnsplashDialog from './UnsplashDialog.jsx'
 import { useAuth } from '../../auth/AuthContext.jsx'
-import { colorFor } from '../../utils/userColor.js'
+import { renderCaret } from '../../utils/collabCaret.js'
+import {NoteImage} from "../../utils/noteImage.js"
 import { TableMinWidth } from '../../utils/tableMinWidth.js'
 import { covers, currentVector, vectorFromBase64 } from '../../utils/savedState.js'
 
 const OFFLINE_DELAY_MS = 4000
 
-export const Tiptap = ({ydoc, content, onContentChange, noteId, readOnly, status, focusEditor, onStatusChange, onPersistedChange}) => {
+function LiveEditor({provider, ydoc, noteId, content, status, readOnly, focusEditor, onContentChange, onUnsplash}) {
     const {user} = useAuth()
     const seeded = useRef(false)
+    const editor = useEditor({
+        extensions: [
+            StarterKit.configure({undoRedo: false}),
+            Highlight,
+            SlashCommand,
+            Markdown,
+            TaskList,
+            TaskItem,
+            TableKit.configure({table: {resizable: true}}),
+            TableMinWidth,
+            NoteImage.configure({noteId, onUnsplash}),
+            Collaboration.configure({document: ydoc}),
+            CollaborationCaret.configure({provider, render: renderCaret, user: {name: user.name, avatar_id: user.avatar_id, clientId: provider.awareness.clientID}}),
+        ],
+        editable: !readOnly,
+        onUpdate: ({editor}) => onContentChange(editor.getMarkdown()),
+    }, [])
+    useEffect(() => {
+        if (status !== "live" || !editor || seeded.current) return
+        seeded.current = true
+        if (editor.isEmpty && content) {
+            editor.commands.setContent(content, {contentType: 'markdown'})
+        }
+    }, [status, editor, content])
+    useEffect(() => {
+        if (focusEditor && status === "live" && editor && !readOnly) editor.commands.focus("end")
+    }, [focusEditor, status, editor, readOnly])
+    if (!editor) return null
+
+    const live = status === "live"
+
+    return (
+        <>
+            <div className={live ? "" : "hidden"}>
+                <EditorContent editor={editor}/>
+            </div>
+            {live && (
+                <>
+                    <BubbleToolbar editor={editor}/>
+                    <TableContextMenu editor={editor}/>
+                </>
+            )}
+        </>
+    )
+}
+
+export const Tiptap = ({ydoc, content, onContentChange, noteId, readOnly, status, focusEditor, onStatusChange, onPersistedChange}) => {
     const [provider, setProvider] = useState(null)
+    const [unsplashEditor, setUnsplashEditor] = useState(null)
+    const openUnsplash = useCallback((editor) => setUnsplashEditor(editor), [])
+    const insertPhoto = async (photo) => {
+        const image = await importUnsplash(noteId, photo.id)
+        if (unsplashEditor.isDestroyed) return
+        unsplashEditor.chain().focus().insertContent({type: 'image', attrs: {src: `/images/${image.id}`, width: image.width, height: image.height}}).run()
+    }
     useEffect(() => {
         const offlineTimer = setTimeout(() => onStatusChange("offline"), OFFLINE_DELAY_MS)
         let savedVector = null
@@ -59,34 +116,8 @@ export const Tiptap = ({ydoc, content, onContentChange, noteId, readOnly, status
             setProvider(null)
         }
     }, [noteId, ydoc])
-    const editor = useEditor({
-        extensions: [
-            StarterKit.configure({undoRedo: false}),
-            Highlight,
-            SlashCommand,
-            Markdown,
-            TaskList,
-            TaskItem,
-            TableKit.configure({table: {resizable: true}}),
-            TableMinWidth,
-            Collaboration.configure({document: ydoc}),
-            ...(provider ? [CollaborationCaret.configure({provider, user: {name: user.name, color: colorFor(user.id)}})] : []),
-        ],
-        editable: !readOnly,
-        onUpdate: ({editor}) => onContentChange(editor.getMarkdown()),
-    }, [provider])
-    useEffect(() => {
-        if (status !== "live" || !editor || seeded.current) return
-        seeded.current = true
-        if (editor.isEmpty && content) {
-            editor.commands.setContent(content, {contentType: 'markdown'})
-        }
-    }, [status, editor, content])
-    useEffect(() => {
-        if (focusEditor && status === "live" && editor && !readOnly) editor.commands.focus("end")
-    }, [focusEditor, status, editor, readOnly])
     const local = useEditor({
-        extensions: [StarterKit, Highlight, SlashCommand, Markdown, TaskList, TaskItem, TableKit.configure({table: {resizable: true}})],
+        extensions: [StarterKit, Highlight, SlashCommand, Markdown, TaskList, TaskItem, TableKit.configure({table: {resizable: true}}), NoteImage.configure({noteId, onUnsplash: openUnsplash})],
         content: content ?? '',
         contentType: 'markdown',
         editable: false,
@@ -95,19 +126,33 @@ export const Tiptap = ({ydoc, content, onContentChange, noteId, readOnly, status
     useEffect(() => {
         local?.setEditable(status === "offline" && !readOnly, false)
     }, [local, status, readOnly])
-    if (!editor || !local) return null
+    if (!local) return null
 
     const live = status === "live"
-    const active = live ? editor : local
 
     return (
         <>
-            {!live && <EditorContent editor={local}/>}
-            <div className={live ? "" : "hidden"}>
-                <EditorContent editor={editor}/>
-            </div>
-            <BubbleToolbar editor={active}/>
-            <TableContextMenu editor={active}/>
+            {!live && (
+                <>
+                    <EditorContent editor={local}/>
+                    <BubbleToolbar editor={local}/>
+                    <TableContextMenu editor={local}/>
+                </>
+            )}
+            {provider && (
+                <LiveEditor
+                    provider={provider}
+                    ydoc={ydoc}
+                    noteId={noteId}
+                    content={content}
+                    status={status}
+                    readOnly={readOnly}
+                    focusEditor={focusEditor}
+                    onContentChange={onContentChange}
+                    onUnsplash={openUnsplash}
+                />
+            )}
+            {unsplashEditor && <UnsplashDialog onPick={insertPhoto} onClose={() => setUnsplashEditor(null)}/>}
         </>
     )
 }

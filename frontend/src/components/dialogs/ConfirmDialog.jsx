@@ -47,9 +47,11 @@ export default function ConfirmDialog({
         </p>
 
         <div className="mt-6 flex justify-end gap-2">
-          <button type="button" onClick={onCancel} className={btnSoft}>
-            {cancelLabel}
-          </button>
+          {cancelLabel && (
+            <button type="button" onClick={onCancel} className={btnSoft}>
+              {cancelLabel}
+            </button>
+          )}
           <button type="button" onClick={onConfirm} className={danger ? `${btnDanger} bg-red-600/10` : btnPrimary}>
             {confirmLabel}
           </button>

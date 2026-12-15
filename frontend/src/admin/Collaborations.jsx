@@ -1,6 +1,6 @@
 import {badge} from "../utils/menuStyles.js";
 import {useState} from "react";
-import Avatar from "./Avatar.jsx";
+import Avatar from "../ui/Avatar.jsx";
 import Header from "./Header.jsx";
 import Pager from "./Pager.jsx";
 import SearchField from "./SearchField.jsx";
@@ -20,7 +20,7 @@ function Suspended() {
 function Member({member, dimmed}) {
   return (
     <li className={`flex flex-wrap items-center gap-x-4 gap-y-2 py-3 ${dimmed ? "opacity-50" : ""}`}>
-      <Avatar name={member.name} size="sm"/>
+      <Avatar name={member.name} avatarId={member.avatar_id} size="sm"/>
       <div className="min-w-[10rem] flex-1">
         <p className="flex items-center gap-2 truncate text-sm font-bold text-ink">
           {member.name}
@@ -41,9 +41,9 @@ function Owner({owner}) {
   const blocked = owner.banned_at !== null
 
   return (
-    <li className="rounded-ui border border-line bg-surface p-6 shadow-sm">
+    <li className="rounded-ui border border-line bg-surface p-6 shadow-soft">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Avatar name={owner.name}/>
+        <Avatar name={owner.name} avatarId={owner.avatar_id}/>
         <div className="min-w-[10rem] flex-1">
           <p className="flex items-center gap-2 truncate text-sm font-bold text-ink">
             {owner.name}
@@ -87,7 +87,7 @@ export default function Collaborations() {
       </div>
 
       {data && data.items.length === 0 && (
-        <p className="rounded-ui border border-line bg-surface px-6 py-12 text-center text-sm font-semibold text-ink-faint shadow-sm">
+        <p className="rounded-ui border border-line bg-surface px-6 py-12 text-center text-sm font-semibold text-ink-faint shadow-soft">
           No hay colaboraciones que coincidan
         </p>
       )}

@@ -80,7 +80,7 @@ export class AuthService {
     return {
       accessToken,
       refreshToken: token,
-      user: { id: user.id, name: user.name, email: user.email, role: user.role },
+      user: { id: user.id, name: user.name, email: user.email, role: user.role, avatar_id: user.avatar_id },
     };
   }
 
@@ -135,7 +135,7 @@ export class AuthService {
 
     const accessToken = await this.jwtService.signAsync({ sub: row.user.id });
 
-    return { accessToken, refreshToken: token, user: {id: row.user.id, name: row.user.name, email: row.user.email, role: row.user.role} };
+    return { accessToken, refreshToken: token, user: {id: row.user.id, name: row.user.name, email: row.user.email, role: row.user.role, avatar_id: row.user.avatar_id} };
   }
 
   async logout(refreshToken) {

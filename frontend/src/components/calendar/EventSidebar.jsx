@@ -1,10 +1,44 @@
 import {useEffect, useRef} from "react";
 import {btnDanger, btnPrimary, btnSoft, dialogTitle, glass, input, modal, sectionLabel} from "../../utils/menuStyles.js";
+import Icon from "../../ui/Icon.jsx";
 
 const PERIODS = ["mañana", "tarde", "noche"];
 
-export default function EventSidebar({form, onChange, onSave, onDelete, onCancel, saving, error, asModal = false, open = false}) {
+const longDate = new Intl.DateTimeFormat("es-AR", {weekday: "long", day: "numeric", month: "long", year: "numeric"});
+const DAY_MS = 86400000;
+
+const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+
+const dayOf = (key) => new Date(`${key}T00:00:00`);
+
+const distanceOf = (key) => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const days = Math.round((dayOf(key) - today) / DAY_MS);
+  if (days === 0) return "Hoy";
+  if (days === 1) return "Mañana";
+  if (days === -1) return "Ayer";
+  return days > 0 ? `En ${days} días` : `Hace ${-days} días`;
+};
+
+const timeOf = (form) => {
+  if (form.time) return `${form.time} hs`;
+  if (form.period) return `Por la ${form.period}`;
+  return "Todo el día";
+};
+
+function Detail({icon, children}) {
+  return (
+    <div className="flex items-center gap-3 text-base font-semibold text-ink-soft">
+      <span className="grid size-11 shrink-0 place-items-center rounded-ui bg-tint text-ink"><Icon name={icon}/></span>
+      <span>{children}</span>
+    </div>
+  );
+}
+
+export default function EventSidebar({form, mode, onChange, onSave, onEdit, onDelete, onCancel, saving, error, asModal = false, open = false}) {
   const dialogRef = useRef(null);
+  const viewing = mode === "view";
   const editing = form.id !== null;
 
   useEffect(() => {
@@ -28,7 +62,27 @@ export default function EventSidebar({form, onChange, onSave, onDelete, onCancel
     if (e.target === e.currentTarget) onCancel();
   };
 
-  const content = (
+  const details = (
+    <>
+      <p className={`${sectionLabel} mb-2`}>{distanceOf(form.date)}</p>
+      <h2 className="mb-6 break-words text-3xl font-extrabold leading-9 tracking-tight text-ink">{form.title}</h2>
+
+      <div className="mb-8 flex flex-col gap-3">
+        <Detail icon="calendar">{capitalize(longDate.format(dayOf(form.date)))}</Detail>
+        <Detail icon="clock">{timeOf(form)}</Detail>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <button type="button" onClick={onEdit} className={btnPrimary}>Editar</button>
+        <div className="flex gap-2">
+          <button type="button" onClick={onCancel} className={`${btnSoft} flex-1`}>Cerrar</button>
+          <button type="button" onClick={onDelete} className={`${btnDanger} flex-1`}>Eliminar</button>
+        </div>
+      </div>
+    </>
+  );
+
+  const content = viewing ? details : (
     <>
       <p className={`${sectionLabel} mb-2`}>{editing ? "Editar" : "Nuevo"}</p>
       <h2 className={`${dialogTitle} mb-6`}>
@@ -75,7 +129,7 @@ export default function EventSidebar({form, onChange, onSave, onDelete, onCancel
                   disabled={Boolean(form.time)}
                   aria-pressed={active}
                   onClick={() => onChange({period: active ? "" : period})}
-                  className={`h-11 flex-1 cursor-pointer rounded-ui text-sm font-bold capitalize transition-all duration-500 ease-expo active:scale-90 active:duration-100 disabled:cursor-default disabled:opacity-40 ${active ? "bg-surface text-ink shadow-sm" : "text-ink-soft hover:text-ink"}`}
+                  className={`h-11 flex-1 cursor-pointer rounded-ui text-sm font-bold capitalize transition-all duration-500 ease-expo active:scale-90 active:duration-100 disabled:cursor-default disabled:opacity-40 ${active ? "bg-surface text-ink shadow-soft" : "text-ink-soft hover:text-ink"}`}
                 >
                   {period}
                 </button>

@@ -56,7 +56,7 @@ function Step({number, title}) {
   return (
     <div className="mb-4 flex items-center gap-3">
       <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink text-xs font-extrabold text-on-ink">{number}</span>
-      <h4 className="text-lg font-extrabold tracking-tight text-ink">{title}</h4>
+      <h4 className="text-xl font-extrabold tracking-tight text-ink">{title}</h4>
     </div>
   );
 }
@@ -83,7 +83,7 @@ function CopyBlock({label, value}) {
           type="button"
           onClick={copy}
           aria-label={copied ? "Copiado" : "Copiar"}
-          className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-ui bg-surface text-ink-soft shadow-sm transition-all duration-500 ease-expo hover:text-ink active:scale-90 active:duration-100"
+          className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-ui bg-surface text-ink-soft shadow-soft transition-all duration-500 ease-expo hover:text-ink active:scale-90 active:duration-100"
         >
           <Icon name={copied ? "check" : "copy"}/>
         </button>
@@ -136,7 +136,7 @@ export default function McpSettings() {
   return (
     <div className="flex flex-col gap-12">
       <header>
-        <h3 className="mb-3 text-3xl font-extrabold tracking-tight text-ink">Conectar una app</h3>
+        <h3 className="mb-3 text-2xl font-extrabold tracking-tight text-ink">Conectar una app</h3>
         <p className="max-w-xl text-base text-ink-soft">
           Usá tus notas desde tu app de inteligencia artificial favorita.
         </p>

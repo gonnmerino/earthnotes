@@ -53,7 +53,7 @@ export class AdminService {
     `);
 
     const topUsers = await this.dataSource.query(`
-      SELECT u.id, u.name, u.email, COUNT(n.id)::int AS notes
+      SELECT u.id, u.name, u.email, u.avatar_id, COUNT(n.id)::int AS notes
       FROM users u
       LEFT JOIN notes n ON n.user_id = u.id AND n.deleted_at IS NULL
       GROUP BY u.id
@@ -63,31 +63,31 @@ export class AdminService {
 
     const activity = await this.dataSource.query(`
       SELECT * FROM (
-        SELECT 'note_created' AS type, n.created_at AS at, u.name AS actor, NULL::text AS detail
+        SELECT 'note_created' AS type, n.created_at AS at, u.name AS actor, u.avatar_id AS actor_avatar_id, NULL::text AS detail
         FROM notes n JOIN users u ON u.id = n.user_id
         UNION ALL
-        SELECT 'note_trashed', n.deleted_at, u.name, NULL
+        SELECT 'note_trashed', n.deleted_at, u.name, u.avatar_id, NULL
         FROM notes n JOIN users u ON u.id = n.user_id WHERE n.deleted_at IS NOT NULL
         UNION ALL
-        SELECT 'note_shared', sl.created_at, u.name, sl.role
+        SELECT 'note_shared', sl.created_at, u.name, u.avatar_id, sl.role
         FROM share_links sl JOIN notes n ON n.id = sl.note_id JOIN users u ON u.id = n.user_id
         UNION ALL
-        SELECT 'collaboration', nm.created_at, m.name, o.name
+        SELECT 'collaboration', nm.created_at, m.name, m.avatar_id, o.name
         FROM note_members nm
         JOIN notes n ON n.id = nm.note_id
         JOIN users o ON o.id = n.user_id
         JOIN users m ON m.id = nm.user_id
         UNION ALL
-        SELECT 'event_created', e.created_at, u.name, NULL
+        SELECT 'event_created', e.created_at, u.name, u.avatar_id, NULL
         FROM events e JOIN users u ON u.id = e.user_id
         UNION ALL
-        SELECT 'app_connected', t.created_at, u.name, NULL
+        SELECT 'app_connected', t.created_at, u.name, u.avatar_id, NULL
         FROM api_tokens t JOIN users u ON u.id = t.user_id
         UNION ALL
-        SELECT 'assistant_edit', v.created_at, u.name, NULL
+        SELECT 'assistant_edit', v.created_at, u.name, u.avatar_id, NULL
         FROM note_versions v JOIN notes n ON n.id = v.note_id JOIN users u ON u.id = n.user_id
         UNION ALL
-        SELECT 'user_banned', u.banned_at, u.name, NULL
+        SELECT 'user_banned', u.banned_at, u.name, u.avatar_id, NULL
         FROM users u WHERE u.banned_at IS NOT NULL
       ) activity
       ORDER BY at DESC
@@ -109,7 +109,7 @@ export class AdminService {
       filters,
     );
     const items = await this.dataSource.query(
-      `SELECT u.id, u.name, u.email, u.role, u.banned_at,
+      `SELECT u.id, u.name, u.email, u.role, u.avatar_id, u.banned_at,
         (SELECT COUNT(*) FROM notes n WHERE n.user_id = u.id AND n.deleted_at IS NULL)::int AS notes,
         (SELECT COUNT(DISTINCT CASE WHEN n.user_id = u.id THEN nm.user_id ELSE n.user_id END)
           FROM note_members nm JOIN notes n ON n.id = nm.note_id AND n.deleted_at IS NULL
@@ -138,7 +138,7 @@ export class AdminService {
       [pattern],
     );
     const owners = await this.dataSource.query(
-      `SELECT o.id, o.name, o.email, o.banned_at,
+      `SELECT o.id, o.name, o.email, o.avatar_id, o.banned_at,
         (SELECT COUNT(DISTINCT nm2.note_id)
           FROM note_members nm2
           JOIN notes n2 ON n2.id = nm2.note_id AND n2.deleted_at IS NULL
@@ -151,7 +151,7 @@ export class AdminService {
     );
 
     const pairs = await this.dataSource.query(
-      `SELECT n.user_id AS owner_id, m.id, m.name, m.email, m.banned_at,
+      `SELECT n.user_id AS owner_id, m.id, m.name, m.email, m.avatar_id, m.banned_at,
         COUNT(*)::int AS notes,
         COUNT(*) FILTER (WHERE nm.role = 'editor')::int AS editors,
         COUNT(*) FILTER (WHERE nm.role = 'lector')::int AS readers,

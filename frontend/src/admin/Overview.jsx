@@ -2,17 +2,17 @@ import {useEffect, useRef, useState} from "react";
 import {apiFetch} from "../utils/client.js";
 import {sectionLabel} from "../utils/menuStyles.js";
 import Icon from "../ui/Icon.jsx";
-import Avatar from "./Avatar.jsx";
+import Avatar from "../ui/Avatar.jsx";
 import Header from "./Header.jsx";
 import {ago, dayLabel} from "./format.js";
 
-const card = "rounded-ui border border-line bg-surface p-6 shadow-sm"
+const card = "rounded-ui border border-line bg-surface p-6 shadow-soft"
 
 const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`
 
 function Tile({label, icon, value, detail, featured = false}) {
   return (
-    <div className={`flex flex-col gap-6 rounded-ui p-6 shadow-sm ${featured ? "bg-ink text-on-ink" : "border border-line bg-surface text-ink"}`}>
+    <div className={`flex flex-col gap-6 rounded-ui p-6 shadow-soft ${featured ? "bg-ink text-on-ink" : "border border-line bg-surface text-ink"}`}>
       <div className="flex items-center justify-between">
         <p className={`${sectionLabel} ${featured ? "text-on-ink/60" : ""}`}>{label}</p>
         <span className={`grid h-9 w-9 place-items-center rounded-ui ${featured ? "bg-on-ink/15" : "bg-tint text-ink-soft"}`}>
@@ -20,7 +20,7 @@ function Tile({label, icon, value, detail, featured = false}) {
         </span>
       </div>
       <div>
-        <p className="text-5xl font-extrabold tracking-tight">{value}</p>
+        <p className="text-title font-extrabold tracking-tight">{value}</p>
         <p className={`mt-2 text-sm font-semibold ${featured ? "text-on-ink/60" : "text-ink-faint"}`}>{detail}</p>
       </div>
     </div>
@@ -38,7 +38,7 @@ function NotesChart({days}) {
           <p className={sectionLabel}>Notas creadas</p>
           <p className="mt-1 text-sm font-semibold text-ink-faint">Últimos 14 días</p>
         </div>
-        <p className="text-3xl font-extrabold tracking-tight text-ink">{total}</p>
+        <p className="text-2xl font-extrabold tracking-tight text-ink">{total}</p>
       </div>
 
       <div className="group/chart relative mt-8 flex h-44 items-end gap-2 border-b border-line">
@@ -53,9 +53,9 @@ function NotesChart({days}) {
           >
             <div
               style={{height: `${Math.max((count / max) * 100, 1.5)}%`}}
-              className={`w-full rounded-t-[4px] transition-opacity duration-300 group-hover/chart:opacity-25 group-hover/bar:opacity-100 group-focus/bar:opacity-100 ${count === 0 ? "bg-line" : "bg-ink"}`}
+              className={`w-full rounded-t-sm transition-opacity duration-300 group-hover/chart:opacity-25 group-hover/bar:opacity-100 group-focus/bar:opacity-100 ${count === 0 ? "bg-line" : "bg-ink"}`}
             />
-            <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-ui border border-ink/10 bg-surface px-3 py-2 text-xs shadow-lift group-hover/bar:block group-focus/bar:block">
+            <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-ui border border-line bg-surface px-3 py-2 text-xs shadow-lift group-hover/bar:block group-focus/bar:block">
               <p className="font-bold text-ink">{plural(count, "nota", "notas")}</p>
               <p className="font-semibold text-ink-faint">{dayLabel(day)}</p>
             </div>
@@ -79,7 +79,7 @@ function TopUsers({users}) {
       <ul className="mt-6 flex flex-col gap-6">
         {users.map((user) => (
           <li key={user.id} className="flex items-center gap-3">
-            <Avatar name={user.name} size="sm"/>
+            <Avatar name={user.name} avatarId={user.avatar_id} size="sm"/>
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline justify-between gap-3">
                 <p className="truncate text-sm font-bold text-ink">{user.name}</p>
@@ -122,7 +122,7 @@ function Activity({items, fresh}) {
           return (
             <li key={key} className={`flex break-inside-avoid items-center gap-4 py-3 ${fresh.has(key) ? "animate-rise" : ""}`}>
               <div className="relative shrink-0">
-                <Avatar name={item.actor}/>
+                <Avatar name={item.actor} avatarId={item.actor_avatar_id}/>
                 <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full border-2 border-surface bg-tint text-ink-soft">
                   <Icon name={icon} size={11}/>
                 </span>

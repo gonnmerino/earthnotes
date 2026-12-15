@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from "react";
 import {glass, navItem, navItemActive} from "../../utils/menuStyles.js";
 import Icon from "../../ui/Icon.jsx";
+import NoteThumb from "../shell/NoteThumb.jsx";
 
 export default function SearchDialog({notes, onSelect, onClose}) {
   const dialogRef = useRef(null);
@@ -53,7 +54,7 @@ export default function SearchDialog({notes, onSelect, onClose}) {
           onKeyDown={handleKeyDown}
           placeholder="Buscar en tus notas"
           aria-label="Buscar en tus notas"
-          className="h-14 w-full bg-transparent text-lg font-semibold text-ink outline-none placeholder:text-ink-faint"
+          className="h-16 w-full bg-transparent text-xl font-semibold text-ink outline-none placeholder:text-ink-faint"
         />
       </div>
 
@@ -67,7 +68,7 @@ export default function SearchDialog({notes, onSelect, onClose}) {
                 onMouseEnter={() => setActive(index)}
                 className={`${navItem} w-full ${index === active ? navItemActive : ""}`}
               >
-                <Icon name="file"/>
+                <NoteThumb note={note}/>
                 <span className="truncate">{note.title || "Sin título"}</span>
               </button>
             </li>

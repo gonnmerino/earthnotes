@@ -3,7 +3,7 @@ import {useAuth} from "../auth/AuthContext.jsx";
 import {apiFetch} from "../utils/client.js";
 import {badge, btnDanger, btnSoft} from "../utils/menuStyles.js";
 import ConfirmDialog from "../components/dialogs/ConfirmDialog.jsx";
-import Avatar from "./Avatar.jsx";
+import Avatar from "../ui/Avatar.jsx";
 import Header from "./Header.jsx";
 import Pager from "./Pager.jsx";
 import SearchField from "./SearchField.jsx";
@@ -68,7 +68,7 @@ export default function Users() {
               role="tab"
               aria-selected={status === value}
               onClick={() => changeStatus(value)}
-              className={`h-9 cursor-pointer rounded-ui px-4 text-sm font-bold transition-colors duration-300 ${status === value ? "bg-surface text-ink shadow-sm" : "text-ink-soft hover:text-ink"}`}
+              className={`h-9 cursor-pointer rounded-ui px-4 text-sm font-bold transition-colors duration-300 ${status === value ? "bg-surface text-ink shadow-soft" : "text-ink-soft hover:text-ink"}`}
             >
               {label}
             </button>
@@ -78,14 +78,14 @@ export default function Users() {
 
       {error && <p className="px-1 text-sm font-semibold text-red-600">{error}</p>}
 
-      <div className="overflow-hidden rounded-ui border border-line bg-surface shadow-sm">
+      <div className="overflow-hidden rounded-ui border border-line bg-surface shadow-soft">
         {data && data.items.length === 0 && (
           <p className="px-6 py-12 text-center text-sm font-semibold text-ink-faint">No hay usuarios que coincidan</p>
         )}
         <ul>
           {data?.items.map((item) => (
             <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line px-6 py-4 last:border-b-0">
-              <Avatar name={item.name}/>
+              <Avatar name={item.name} avatarId={item.avatar_id}/>
               <div className="min-w-[10rem] flex-1">
                 <p className="truncate text-sm font-bold text-ink">
                   {item.name}

@@ -49,8 +49,10 @@ export function AuthProvider({children}) {
     setUser(null)
   }
 
+  const setAvatar = (avatarId) => setUser((current) => ({...current, avatar_id: avatarId}))
+
   return (
-    <AuthContext.Provider value={{user, loading, login, register, logout}}>
+    <AuthContext.Provider value={{user, loading, login, register, logout, setAvatar}}>
       {children}
     </AuthContext.Provider>
   )

@@ -12,6 +12,7 @@ import { McpModule } from './mcp/mcp.module';
 import { ChatModule } from './chat/chat.module';
 import { EventsModule } from './events/events.module';
 import { AdminModule } from './admin/admin.module';
+import { ImagesModule } from './images/images.module';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { AdminModule } from './admin/admin.module';
     ChatModule,
     EventsModule,
     AdminModule,
+    ImagesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

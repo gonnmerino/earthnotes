@@ -1,21 +1,21 @@
 import {useEffect, useState} from "react";
 import * as Y from "yjs";
-import {btnPrimary, btnSoft, pageTitle} from "../../utils/menuStyles.js";
+import {btnPrimary, btnSoft, centerNote, pageTitle} from "../../utils/menuStyles.js";
 import Tiptap from "./Tiptap.jsx";
 import Icon from "../../ui/Icon.jsx";
 import CollaborateMenu from "./CollaborateMenu.jsx";
-import ExportMenu from "./ExportMenu.jsx";
-import PrintHeader from "./PrintHeader.jsx";
-import {loadExportOptions, saveExportOptions} from "../../utils/exportOptions.js";
+import {isTransitioning} from "../../utils/viewTransition.js";
 import ShareMenu from "./ShareMenu.jsx";
 import TopBar from "../shell/TopBar.jsx";
+import CoverPicker from "./CoverPicker.jsx";
 
-function NoteEditor({note, changeName, changeContent, changeDescription, saveTitle, onPersistedChange, exportOptions, focusEditor}) {
+function NoteEditor({note, changeName, changeContent, changeDescription, changeCover, saveTitle, onPersistedChange, focusEditor}) {
   const [ydoc] = useState(() => new Y.Doc());
   const titleText = ydoc.getText("title");
   const [title, setTitle] = useState(note.title);
   const [status, setStatus] = useState("syncing");
   const readOnly = note.shared_role === "lector";
+  const isOwner = !note.shared_role;
 
   useEffect(() => {
     const syncTitle = () => {
@@ -42,24 +42,30 @@ function NoteEditor({note, changeName, changeContent, changeDescription, saveTit
 
   return (
     <>
-      <header className="mb-8 flex flex-col gap-2 sm:mb-12 print:mb-0">
-        <PrintHeader title={title} description={note.description} content={note.content} options={exportOptions}/>
-        <h1 className="print:hidden">
-          <input
-            className={`${pageTitle} w-full border-none bg-transparent outline-none placeholder:text-ink-faint disabled:bg-transparent`}
-            placeholder="Sin título"
-            value={title}
-            disabled={readOnly || status === "syncing"}
-            onChange={(e) => handleTitle(e.target.value)}
-          />
-        </h1>
-        <input
-          className={`w-full border-none bg-transparent text-base font-semibold text-ink-faint outline-none placeholder:text-ink-faint disabled:bg-transparent print:hidden`}
-          placeholder="Describí para qué sirve esta nota"
-          value={note.description ?? ""}
-          disabled={Boolean(note.shared_role)}
-          onChange={(e) => changeDescription(note.id, e.target.value)}
-        />
+      <header className="mb-8 flex flex-col sm:mb-12">
+        <div className={`flex gap-4 ${note.cover ? "items-start" : "items-center"}`}>
+          <CoverPicker note={note} isOwner={isOwner} onChange={changeCover}/>
+          <div className={`flex min-w-0 flex-1 flex-col gap-2 ${note.cover ? "-mt-2" : ""}`}>
+            <h1>
+              <textarea
+                rows={1}
+                className={`${pageTitle} block w-full resize-none overflow-hidden border-none bg-transparent outline-none field-sizing-content placeholder:text-ink-faint disabled:bg-transparent`}
+                placeholder="Sin título"
+                value={title}
+                disabled={readOnly || status === "syncing"}
+                onChange={(e) => handleTitle(e.target.value.replaceAll(String.fromCharCode(10), " "))}
+                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+              />
+            </h1>
+            <input
+              className={`w-full border-none bg-transparent text-base font-semibold text-ink-faint outline-none placeholder:text-ink-faint disabled:bg-transparent`}
+              placeholder="Describí para qué sirve esta nota"
+              value={note.description ?? ""}
+              disabled={!isOwner}
+              onChange={(e) => changeDescription(note.id, e.target.value)}
+            />
+          </div>
+        </div>
       </header>
       <Tiptap
         ydoc={ydoc}
@@ -84,30 +90,17 @@ const SAVE_LABELS = {
 
 const iconOnly = "max-sm:w-11 max-sm:px-0";
 
-export default function NoteView({sidebarOpen, onOpenSidebar, currentNote, focusEditor, changeName, changeContent, changeDescription, saveTitle, saveStatus, onDelete, onShare, shareInfo, onCloseShare}) {
+export default function NoteView({sidebarOpen, onOpenSidebar, currentNote, focusEditor, changeName, changeContent, changeDescription, changeCover, saveTitle, saveStatus, onDelete, onLeave, onShare, shareInfo, onCloseShare, onMembersChanged}) {
   const isOwner = !currentNote.shared_role;
   const [persisted, setPersisted] = useState(true);
-  const [exportOpen, setExportOpen] = useState(false);
   const [collabOpen, setCollabOpen] = useState(false);
-  const [exportOptions, setExportOptions] = useState(loadExportOptions);
+  const [rise] = useState(() => !isTransitioning());
   const saveState = saveStatus === "error" ? "error" : saveStatus === "saving" || !persisted ? "saving" : "saved";
   const saveLabel = SAVE_LABELS[saveState];
 
-  const changeExportOptions = (options) => {
-    setExportOptions(options);
-    saveExportOptions(options);
-  };
-
   const closeMenus = () => {
-    setExportOpen(false);
     setCollabOpen(false);
     onCloseShare();
-  };
-
-  const toggleExport = () => {
-    const next = !exportOpen;
-    closeMenus();
-    setExportOpen(next);
   };
 
   const toggleCollab = () => {
@@ -123,26 +116,39 @@ export default function NoteView({sidebarOpen, onOpenSidebar, currentNote, focus
     onShare(currentNote.id, "lector");
   };
 
-  const exportPdf = () => {
-    setExportOpen(false);
+  const exportPdf = async () => {
+    closeMenus();
+    await Promise.all([...document.images].map((image) => image.decode().catch(() => {})));
     const previousTitle = document.title;
     document.title = currentNote.title || "Nota";
-    window.print();
-    document.title = previousTitle;
+    try {
+      window.print();
+    } finally {
+      document.title = previousTitle;
+    }
   };
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col print:block">
+    <div data-note-root className="flex min-h-0 bg-paper min-w-0 flex-1 flex-col print:block">
       <TopBar sidebarOpen={sidebarOpen} onOpenSidebar={onOpenSidebar}>
-        <p className="pointer-events-none ml-auto flex items-center gap-1 text-xs font-semibold text-ink-faint max-lg:hidden">
+        <p className="pointer-events-none ml-auto flex items-center gap-1 text-xs font-semibold text-ink-faint max-lg:hidden min-[1680px]:hidden">
+          <Icon name={saveLabel.icon} size={16}/>
+          {saveLabel.text}
+        </p>
+        <p className={`pointer-events-none absolute inset-0 hidden items-center justify-center gap-1 text-xs font-semibold text-ink-faint transition-[padding] duration-800 ease-expo min-[1680px]:flex ${sidebarOpen ? "pr-72" : ""}`}>
           <Icon name={saveLabel.icon} size={16}/>
           {saveLabel.text}
         </p>
 
-        <div className="flex items-center gap-2 max-lg:ml-auto">
-          <button type="button" aria-label="Descargar PDF" aria-expanded={exportOpen} onClick={toggleExport} className={`${btnSoft} ${iconOnly}`}>
+        <div className="ml-auto flex items-center gap-2">
+          <button type="button" aria-label="Descargar PDF" onClick={exportPdf} className={`${btnSoft} ${iconOnly}`}>
             <Icon name="download"/><span className="max-sm:hidden">PDF</span>
           </button>
+          {!isOwner && (
+            <button type="button" aria-label="Salir de la nota" onClick={() => onLeave(currentNote)} className={`${btnSoft} ${iconOnly}`}>
+              <Icon name="logout"/><span className="max-sm:hidden">Salir</span>
+            </button>
+          )}
           {isOwner && (
             <>
             <button type="button" aria-label="Eliminar" onClick={() => onDelete(currentNote.id)} className={`${btnSoft} ${iconOnly}`}>
@@ -157,20 +163,17 @@ export default function NoteView({sidebarOpen, onOpenSidebar, currentNote, focus
             </>
           )}
         </div>
-        {exportOpen && (
-          <ExportMenu options={exportOptions} onChange={changeExportOptions} onDownload={exportPdf} onClose={() => setExportOpen(false)}/>
-        )}
         {collabOpen && (
-          <CollaborateMenu noteId={currentNote.id} link={shareInfo?.role === "editor" ? shareInfo.link : null} onClose={closeMenus}/>
+          <CollaborateMenu noteId={currentNote.id} link={shareInfo?.role === "editor" ? shareInfo.link : null} onMembersChanged={onMembersChanged} onClose={closeMenus}/>
         )}
         {shareInfo?.role === "lector" && (
           <ShareMenu link={shareInfo.link} role={shareInfo.role} onClose={onCloseShare}/>
         )}
       </TopBar>
 
-      <main className="flex-1 overflow-y-auto print:overflow-visible">
-        <article className="print-sheet mx-auto w-full max-w-[42.5rem] animate-rise px-6 pb-40 pt-4 print:max-w-none print:animate-none print:px-[16mm] print:py-[16mm]">
-          <NoteEditor key={currentNote.id} note={currentNote} changeName={changeName} changeContent={changeContent} changeDescription={changeDescription} saveTitle={saveTitle} onPersistedChange={setPersisted} exportOptions={exportOptions} focusEditor={focusEditor}/>
+      <main className={`flex-1 overflow-y-auto print:overflow-visible ${centerNote(sidebarOpen)}`}>
+        <article className={`mx-auto w-full max-w-[42.5rem] ${rise ? "animate-rise" : ""} px-6 pb-32 pt-4 print:animate-none print:pb-[20mm] print:pt-[8mm] print:[box-decoration-break:clone] print:[-webkit-box-decoration-break:clone]`}>
+          <NoteEditor key={currentNote.id} note={currentNote} changeName={changeName} changeContent={changeContent} changeDescription={changeDescription} changeCover={changeCover} saveTitle={saveTitle} onPersistedChange={setPersisted} focusEditor={focusEditor}/>
         </article>
       </main>
     </div>

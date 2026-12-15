@@ -1,4 +1,4 @@
-export const glass = "border border-ink/10 bg-surface/70 shadow-lift backdrop-blur-xl backdrop-saturate-150";
+export const glass = "border border-line bg-surface/70 shadow-lift backdrop-blur-xl backdrop-saturate-150";
 
 export const menuSurface = `${glass} animate-sheet rounded-ui p-2`;
 
@@ -19,7 +19,6 @@ export const toolIdle = "text-ink-soft hover:bg-ink/[0.06] hover:text-ink";
 export const toolOn = "bg-ink text-on-ink";
 
 export const menuTitle = "text-sm font-semibold text-ink";
-export const menuDescription = "text-xs text-ink-faint";
 
 export const badge = "rounded-ui px-3 py-1 text-xs font-bold";
 
@@ -28,7 +27,15 @@ export const iconButton = "grid h-11 w-11 shrink-0 cursor-pointer place-items-ce
 export const sectionLabel =
   "text-xs font-bold uppercase tracking-[0.06em] text-ink-faint";
 
-export const pageTitle = "text-[28px] font-extrabold leading-8 tracking-[-0.03em] text-ink sm:text-[40px] sm:leading-[44px]";
+const centerBase = "transition-[padding] duration-800 ease-expo print:!pr-0";
+
+export const centerNote = (open) =>
+  `${centerBase} ${open ? "lg:pr-[clamp(0px,calc(100%_-_45.5rem),18rem)]" : ""}`;
+
+export const centerHome = (open) =>
+  `${centerBase} ${open ? "lg:pr-[clamp(0px,calc(100%_-_50.5rem),18rem)]" : ""}`;
+
+export const pageTitle = "-ml-[0.05em] text-heading font-extrabold tracking-[-0.03em] text-ink sm:text-title";
 export const dialogTitle = "text-2xl font-extrabold tracking-tight text-ink";
 
 export const navItem =
@@ -39,7 +46,7 @@ export const press = "transition-all duration-500 ease-expo hover:scale-[1.03] a
 
 const btn = `${press} inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-ui px-4 text-sm font-bold disabled:cursor-default disabled:opacity-40`;
 
-export const btnPrimary = `${btn} bg-ink text-on-ink shadow-md`;
+export const btnPrimary = `${btn} bg-ink text-on-ink shadow-soft`;
 export const btnSoft = `${btn} bg-tint text-ink hover:bg-line`;
 export const btnDanger = `${btn} text-red-600 hover:bg-red-600/10`;
 

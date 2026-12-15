@@ -1,9 +1,12 @@
-import {useEffect, useRef, useState} from "react";
+import {useEffect, useMemo, useState} from "react";
 import {useAuth} from "../../auth/AuthContext.jsx";
-import {apiFetch} from "../../utils/client.js";
-import {pageTitle, press, sectionLabel} from "../../utils/menuStyles.js";
+import {centerHome, pageTitle} from "../../utils/menuStyles.js";
+import {isTransitioning, withTransition} from "../../utils/viewTransition.js";
+import {isMobileNow, useKeyboardInset} from "../../utils/mobile.js";
+import {gridWidth} from "../../utils/noteLayout.js";
 import ChangeIsland from "./ChangeIsland.jsx";
-import Icon from "../../ui/Icon.jsx";
+import Composer from "./Composer.jsx";
+import NoteGrid from "./NoteGrid.jsx";
 import TopBar from "../shell/TopBar.jsx";
 
 const today = () => {
@@ -11,124 +14,62 @@ const today = () => {
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
-const MARKER = /^(#{1,6}|[-*+]|\d+\.|>)\s+(\[[ xX]\]\s+)?/gm;
-const plain = (markdown) => (markdown ?? "").replace(MARKER, "").trim();
-
-const greeting = () => {
+const moment = () => {
   const hour = new Date().getHours();
-  if (hour < 12) return "Buenos días";
-  return hour < 20 ? "Buenas tardes" : "Buenas noches";
+  if (hour >= 5 && hour < 12) return {greeting: "Buenos días", question: "¿Cómo arranca tu día?"};
+  if (hour >= 12 && hour < 20) return {greeting: "Buenas tardes", question: "¿Cómo va tu día?"};
+  return {greeting: "Buenas noches", question: "¿Cómo te fue hoy?"};
 };
 
-export default function Home({sidebarOpen, onOpenSidebar, notes, result, onResult, onNotesChanged, onOpenNote, onOpenCalendar}) {
+const updatedAt = (note) => Date.parse(note.updated_at) || 0;
+
+export default function Home({sidebarOpen, onOpenSidebar, notes, result, onResult, onNotesChanged, onOpenNote, onOpenCalendar, onComposing}) {
   const {user} = useAuth();
-  const pinnedNotes = notes.filter((note) => note.is_pinned);
-  const [text, setText] = useState("");
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState(null);
-  const inputRef = useRef(null);
+  const sorted = useMemo(
+    () => [...notes].sort((a, b) => Number(b.is_pinned) - Number(a.is_pinned) || updatedAt(b) - updatedAt(a)),
+    [notes],
+  );
 
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
+  const keyboard = useKeyboardInset();
+  const [composing, setComposing] = useState(false);
 
-  useEffect(() => {
-    const input = inputRef.current;
-    if (!input) return;
-    input.style.height = "auto";
-    input.style.height = `${input.scrollHeight}px`;
-  }, [text]);
+  useEffect(() => () => onComposing(false), [onComposing]);
 
-  const send = async () => {
-    const message = text.trim();
-    if (!message || pending) return;
-
-    setPending(true);
-    setError(null);
-    onResult(null);
-    try {
-      const res = await apiFetch("/chat", {method: "POST", body: JSON.stringify({message})});
-      if (res.ok) {
-        const data = await res.json();
-        setText("");
-        onResult({batch_id: data.batch_id, changes: data.changes});
-        onNotesChanged();
-      } else {
-        const data = await res.json().catch(() => ({}));
-        setError(data.error ?? "No se pudo enviar el mensaje");
-      }
-    } catch {
-      setError("No se pudo conectar con el servidor");
-    }
-    setPending(false);
-    inputRef.current?.focus();
+  const changeFocus = (focused) => {
+    const next = focused && isMobileNow();
+    setComposing(next);
+    onComposing(next);
   };
 
-  const onKeyDown = (event) => {
-    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
-    event.preventDefault();
-    send();
-  };
+  const {greeting, question} = moment();
+  const [rise] = useState(() => !isTransitioning());
+  const entry = rise ? "animate-rise" : "";
+  const openNote = (note, origin) => withTransition(() => onOpenNote(note.id), {origin});
+
+  const lead = (
+    <div className="mx-auto flex w-full max-w-[41.5rem] flex-col gap-8 sm:gap-12">
+      <header className={`flex ${entry} flex-col items-center gap-2 text-center`}>
+        <p className="text-sm font-semibold text-ink-faint">{today()}</p>
+        <h1 className={`${pageTitle} !ml-0`}>{greeting}, {user.name.split(" ")[0]}</h1>
+        <p className="text-base text-ink-faint">{question}</p>
+      </header>
+
+      <div
+        style={{animationDelay: "80ms", "--keyboard": `${keyboard}px`}}
+        className={`flex ${entry} flex-col gap-4 max-lg:fixed max-lg:inset-x-3 max-lg:z-20 max-lg:mx-auto max-lg:max-w-[41.5rem] max-lg:flex-col-reverse max-lg:gap-2 max-lg:transition-[bottom] max-lg:duration-500 max-lg:ease-expo ${composing ? "max-lg:bottom-[calc(max(var(--keyboard),env(safe-area-inset-bottom))+0.75rem)]" : "max-lg:bottom-[calc(6.5rem+env(safe-area-inset-bottom))]"}`}
+      >
+        <Composer onResult={onResult} onNotesChanged={onNotesChanged} onFocusChange={changeFocus}/>
+        <ChangeIsland result={result} onResult={onResult} onOpenNote={onOpenNote} onOpenCalendar={onOpenCalendar} onUndone={onNotesChanged}/>
+      </div>
+    </div>
+  );
 
   return (
     <>
       <TopBar sidebarOpen={sidebarOpen} onOpenSidebar={onOpenSidebar}/>
-      <main className="flex-1 overflow-y-auto">
-        <div className="mx-auto flex w-full max-w-[47.5rem] flex-col gap-8 px-6 pb-32 pt-4 sm:gap-12 lg:pb-28">
-          <header className="flex animate-rise flex-col gap-2">
-            <p className={sectionLabel}>{greeting()}, {user.name}</p>
-            <h1 className={pageTitle}>{today()}</h1>
-          </header>
-
-          <section style={{animationDelay: "80ms"}} className="animate-rise rounded-ui border border-line bg-surface p-4 shadow-sm sm:pl-6 transition-shadow duration-500 focus-within:shadow-md focus-within:ring-4 focus-within:ring-ink/[0.06]">
-            <textarea
-              ref={inputRef}
-              autoFocus
-              rows={3}
-              value={text}
-              readOnly={pending}
-              onChange={(event) => setText(event.target.value)}
-              onKeyDown={onKeyDown}
-              aria-label="Contale a tus notas lo que pasó"
-              placeholder="¿Qué pasó hoy? Contalo y lo anoto en tus notas"
-              className="block max-h-64 min-h-[4.5rem] w-full resize-none border-none bg-transparent py-1 text-base leading-6 text-ink outline-none placeholder:text-ink-faint"
-            />
-            <div className="mt-3 flex items-center justify-between gap-4">
-              <p className="text-xs font-semibold text-ink-faint">Enter para enviar · Shift + Enter para nueva línea</p>
-              <button
-                type="button"
-                onClick={send}
-                disabled={!text.trim() || pending}
-                aria-label={pending ? "Anotando" : "Anotar"}
-                className={`${press} grid h-11 w-11 cursor-pointer place-items-center rounded-ui bg-ink text-on-ink shadow-md disabled:cursor-default disabled:opacity-40`}
-              >
-                <Icon name="arrowUp"/>
-              </button>
-            </div>
-          </section>
-
-          {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-
-          <ChangeIsland result={result} onResult={onResult} onOpenNote={onOpenNote} onOpenCalendar={onOpenCalendar} onUndone={onNotesChanged}/>
-
-          {pinnedNotes.length > 0 && (
-            <section aria-label="Notas fijadas" style={{animationDelay: "240ms"}} className="flex animate-rise flex-col gap-4">
-              <h2 className={sectionLabel}>Fijadas</h2>
-              <div className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-4">
-                {pinnedNotes.map((note) => (
-                  <button
-                    key={note.id}
-                    type="button"
-                    onClick={() => onOpenNote(note.id)}
-                    className="flex min-h-36 cursor-pointer flex-col gap-2 rounded-ui border border-line bg-surface p-6 text-left shadow-sm transition-all duration-500 ease-expo hover:-translate-y-1 hover:shadow-lift active:scale-[0.97] active:duration-100"
-                  >
-                    <h3 className="font-bold text-ink">{note.title || "Sin título"}</h3>
-                    <p className="line-clamp-3 whitespace-pre-line text-sm text-ink-soft">{note.description || plain(note.content)}</p>
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
+      <main className={`flex-1 overflow-y-auto ${centerHome(sidebarOpen)}`}>
+        <div style={{"--grid-width": gridWidth(sorted.length)}} className="mx-auto flex w-full max-w-[calc(max(var(--grid-width),41.5rem)+3rem)] flex-col gap-8 px-6 pb-32 pt-4 max-lg:pb-60 sm:gap-12">
+          {sorted.length > 0 ? <NoteGrid notes={sorted} onOpen={openNote} lead={lead}/> : lead}
         </div>
       </main>
     </>

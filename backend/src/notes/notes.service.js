@@ -1,11 +1,16 @@
-import { ConflictException, Dependencies, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Dependencies, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { NotesEntity } from './notes.entity';
 import { NoteMemberEntity } from '../sharing/note-member.entity';
 import { NoteVersionEntity } from './note-version.entity';
 import { CollabService } from '../collab/collab.service';
+import { collaboratorsByNote } from '../sharing/collaborators';
+import { ImagesService } from '../images/images.service';
 import { randomUUID } from 'crypto';
-import { IsNull, Like, Not } from 'typeorm';
+import { IsNull, LessThan, Like, Not } from 'typeorm';
+
+const TRASH_DAYS = 7;
+const TRASH_SWEEP_MS = 60 * 60 * 1000;
 
 const normalizeMarkdown = (value) =>
   (value ?? '').replace(/-{3,}/g, '---').replace(/\s+/g, ' ').trim();
@@ -16,19 +21,29 @@ const normalizeMarkdown = (value) =>
   getRepositoryToken(NoteMemberEntity),
   CollabService,
   getRepositoryToken(NoteVersionEntity),
+  ImagesService,
 )
 export class NotesService {
-  constructor(notesRepository, noteMemberRepository, collabService, versionsRepository) {
+  logger = new Logger(NotesService.name);
+
+  constructor(notesRepository, noteMemberRepository, collabService, versionsRepository, imagesService) {
+    this.imagesService = imagesService;
     this.notesRepository = notesRepository;
     this.noteMemberRepository = noteMemberRepository;
     this.collabService = collabService;
     this.versionsRepository = versionsRepository;
   }
   async allNotesFromUser(userId) {
-    return this.notesRepository.find({
+    const notes = await this.notesRepository.find({
       where: { user: { id: userId } },
       order: { created_at: 'DESC' },
     });
+    const collaborators = await collaboratorsByNote(
+      this.noteMemberRepository,
+      notes.map((note) => note.id),
+      userId,
+    );
+    return notes.map((note) => ({ ...note, collaborators: collaborators.get(note.id) ?? [] }));
   }
 
   async noteIdsFromUser(userId) {
@@ -89,6 +104,7 @@ export class NotesService {
       where: { id: noteId, user: { id: userId } },
     });
     if (!note) throw new NotFoundException({ error: 'Nota no encontrada' });
+    if (data.content !== undefined) this.imagesService.schedulePrune(noteId);
     if (data.title !== undefined && !this.collabService.hasLiveDocument(noteId))
       await this.collabService.replaceNoteTitle(noteId, data.title);
     return note;
@@ -111,6 +127,7 @@ export class NotesService {
       throw new NotFoundException({ error: 'Nota no encontrada' });
 
     await this.notesRepository.update({ id: noteId }, { content });
+    this.imagesService.schedulePrune(noteId);
     if (!this.collabService.hasLiveDocument(noteId))
       await this.collabService.replaceNoteMarkdown(noteId, content);
     return { ok: true };
@@ -250,6 +267,7 @@ export class NotesService {
   }
 
   async permanentDeleteNote(userId, noteId) {
+    const imageIds = await this.imagesService.idsForNote(noteId);
     const result = await this.notesRepository.delete({
       id: noteId,
       user: { id: userId },
@@ -258,6 +276,41 @@ export class NotesService {
     if (result.affected === 0)
       throw new NotFoundException({ error: 'Nota no encontrada' });
 
+    await this.imagesService.removeImages(imageIds);
     return { delete: true };
+  }
+
+  async purgeExpiredTrash() {
+    const cutoff = new Date(Date.now() - TRASH_DAYS * 24 * 60 * 60 * 1000);
+    const expired = await this.notesRepository.find({
+      where: { deleted_at: LessThan(cutoff) },
+      withDeleted: true,
+      select: { id: true },
+    });
+    for (const { id } of expired) {
+      const imageIds = await this.imagesService.idsForNote(id);
+      await this.notesRepository.delete({ id });
+      await this.imagesService.removeImages(imageIds);
+    }
+    return expired.length;
+  }
+
+  async sweepTrash() {
+    try {
+      const removed = await this.purgeExpiredTrash();
+      if (removed > 0) this.logger.log(`Se eliminaron ${removed} notas de la papelera con más de ${TRASH_DAYS} días`);
+    } catch (error) {
+      this.logger.error(`No se pudo vaciar la papelera: ${error.message}`);
+    }
+  }
+
+  onModuleInit() {
+    this.sweepTrash();
+    this.trashTimer = setInterval(() => this.sweepTrash(), TRASH_SWEEP_MS);
+    this.trashTimer.unref();
+  }
+
+  onModuleDestroy() {
+    clearInterval(this.trashTimer);
   }
 }

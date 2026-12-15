@@ -51,6 +51,22 @@ export const ITEMS = [
   },
 
   {
+    group: "Bloques", title: "Imagen", icon: "image", description: "Subir una imagen",
+    command: ({editor, range}) => {
+      editor.chain().focus().deleteRange(range).run();
+      editor.commands.pickImage();
+    }
+  },
+
+  {
+    group: "Bloques", title: "Foto de Unsplash", icon: "search", description: "Buscar una foto",
+    command: ({editor, range}) => {
+      editor.chain().focus().deleteRange(range).run();
+      editor.commands.pickUnsplash();
+    }
+  },
+
+  {
     group: "Bloques", title: "Tabla", icon: "table", description: "Tabla de 3 columnas con encabezado",
     command: cmd((c) => c.insertTable({rows: 3, cols: 3, withHeaderRow: true}))
   },

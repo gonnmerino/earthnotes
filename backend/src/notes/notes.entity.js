@@ -48,6 +48,14 @@ export const NotesEntity = new EntitySchema({
       onDelete: 'CASCADE',
       nullable: false,
     },
+    cover: {
+      type: 'many-to-one',
+      target: 'NoteImage',
+      joinColumn: { name: 'cover_image_id' },
+      onDelete: 'SET NULL',
+      nullable: true,
+      eager: true,
+    },
   },
   indices: [
     {

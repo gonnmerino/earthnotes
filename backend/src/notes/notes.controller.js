@@ -5,7 +5,7 @@ import {
   Dependencies,
   Get, HttpCode, Param, Patch,
   Post,
-  Req, Res,
+  Req,
   UseGuards,
 } from '@nestjs/common';
 import { AuthGuard } from '../auth/auth.guard';

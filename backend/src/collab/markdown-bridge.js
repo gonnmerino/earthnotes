@@ -4,6 +4,7 @@ import Highlight from '@tiptap/extension-highlight';
 import TaskList from '@tiptap/extension-task-list';
 import TaskItem from '@tiptap/extension-task-item';
 import { TableKit } from '@tiptap/extension-table';
+import Image from '@tiptap/extension-image';
 import { Markdown, MarkdownManager } from '@tiptap/markdown';
 import { prosemirrorJSONToYXmlFragment } from '@tiptap/y-tiptap';
 
@@ -14,6 +15,7 @@ const extensions = [
   TaskList,
   TaskItem,
   TableKit,
+  Image,
 ];
 const schema = getSchema(extensions);
 const manager = new MarkdownManager({ extensions });

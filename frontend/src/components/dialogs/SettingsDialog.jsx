@@ -2,8 +2,10 @@ import {useEffect, useRef, useState} from "react";
 import {btnSoft, dialogTitle, modal, navItem, navItemActive} from "../../utils/menuStyles.js";
 import Icon from "../../ui/Icon.jsx";
 import McpSettings from "../mcp/McpSettings.jsx";
+import ProfileSettings from "./ProfileSettings.jsx";
 
 const TABS = [
+  {id: "profile", label: "Perfil", icon: "user", Panel: ProfileSettings},
   {id: "connections", label: "Conexiones", icon: "link", Panel: McpSettings},
 ];
 

@@ -67,7 +67,7 @@ export default function TrashDialog({open, onClose, onRestore}) {
           </h2>
 
           {trashed.length === 0 ? (<p className="py-6 text-center text-sm text-ink-faint">La papelera está vacía</p>) : (
-            <ul className="flex max-h-72 flex-col gap-px overflow-y-auto">
+            <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto">
               {trashed.map((note) => (<li key={note.id} className="flex items-center gap-3 rounded-ui px-3 py-2">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm text-ink">{note.title}</p>

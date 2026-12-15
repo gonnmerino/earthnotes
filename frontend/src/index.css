@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --c-paper: #F6F6F4;
+  --c-paper: #FFFFFF;
   --c-surface: #FFFFFF;
-  --c-tint: #EDEDE9;
+  --c-tint: #F3F3F1;
   --c-ink: #1C1C1B;
   --c-ink-soft: #3F3F3B;
   --c-ink-faint: #6A6A64;
   --c-on-ink: #FFFFFF;
-  --c-line: #E3E3DF;
+  --c-line: #EBEBE8;
   --c-control: #8C8C86;
   --c-mark: rgb(244 201 93 / 0.5);
   --c-shadow: 28 28 27;
@@ -40,6 +40,15 @@
   --color-control: var(--c-control);
 
   --radius-ui: 20px;
+  --radius-sm: 8px;
+
+  --text-heading: 1.75rem;
+  --text-heading--line-height: 2rem;
+  --text-title: 2.5rem;
+  --text-title--line-height: 2.75rem;
+
+  --default-transition-duration: 300ms;
+  --default-transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 
   --font-sans: "Manrope", system-ui, sans-serif;
 
@@ -47,6 +56,7 @@
   --ease-spring: linear(0, 0.055, 0.157, 0.306, 0.464, 0.594, 0.727, 0.823, 0.911, 0.975, 1.013, 1.041, 1.056, 1.059, 1.057, 1.052, 1.043, 1.034, 1.026, 1.018, 1.011, 1.006, 1.002, 1, 1);
 
   --shadow-lift: 0 4px 10px rgb(var(--c-shadow) / 0.1), 0 24px 56px rgb(var(--c-shadow) / 0.2);
+  --shadow-soft: 0 1px 2px rgb(var(--c-shadow) / 0.04), 0 8px 28px rgb(var(--c-shadow) / 0.07);
 
   --animate-rise: rise 800ms var(--ease-expo) both;
   --animate-sheet: sheet 800ms var(--ease-spring) backwards;
@@ -80,12 +90,18 @@
       transform: scale(0.4);
     }
   }
+
 }
 
 @layer base {
   :focus-visible {
     outline: 2px solid color-mix(in srgb, var(--c-ink) 20%, transparent);
     outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-ink);
+    color: var(--color-surface);
   }
 
   *, *::before, *::after {
@@ -116,7 +132,7 @@
 @layer components {
   .tiptap {
     font-size: 1rem;
-    line-height: 1.65;
+    line-height: 1.75rem;
     color: var(--color-ink-soft);
     outline: none;
   }
@@ -136,17 +152,18 @@
     color: var(--color-ink);
     font-weight: 800;
     letter-spacing: -0.025em;
+    margin-left: -0.05em;
     margin-top: 1.75rem;
   }
 
-  .tiptap h1 { font-size: 1.75rem; line-height: 2.125rem; }
-  .tiptap h2 { font-size: 1.375rem; line-height: 1.75rem; }
-  .tiptap h3 { font-size: 1.125rem; line-height: 1.5rem; }
+  .tiptap h1 { font-size: 1.75rem; line-height: 2.25rem; }
+  .tiptap h2 { font-size: 1.5rem; line-height: 2rem; }
+  .tiptap h3 { font-size: 1.25rem; line-height: 1.75rem; }
 
   @media (min-width: 40rem) {
     .tiptap {
       font-size: 1.125rem;
-      line-height: 1.78;
+      line-height: 2rem;
     }
 
     .tiptap > * + * {
@@ -256,9 +273,9 @@
   .tiptap blockquote {
     border-left: 4px solid var(--color-ink);
     padding-left: 1.25rem;
-    font-size: 1.1875rem;
+    font-size: 1.25rem;
     font-weight: 700;
-    line-height: 1.7rem;
+    line-height: 1.75rem;
     letter-spacing: -0.02em;
     color: var(--color-ink);
   }
@@ -286,6 +303,38 @@
     border: 0;
     border-top: 1px solid var(--color-line);
     margin: 2rem 0;
+  }
+
+  .tiptap img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-ui);
+  }
+
+  .tiptap img.ProseMirror-selectednode {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  .tiptap .image-uploading {
+    display: grid;
+    place-items: center;
+    height: 10rem;
+    border-radius: var(--radius-ui);
+    background: var(--color-tint);
+    color: var(--color-ink-faint);
+    font-size: 0.875rem;
+    font-weight: 600;
+    animation: image-pulse 1.4s ease-in-out infinite;
+  }
+
+  .tiptap .image-uploading-error {
+    animation: none;
+  }
+
+  @keyframes image-pulse {
+    50% { opacity: 0.55; }
   }
 
   .tiptap .tableWrapper {
@@ -353,27 +402,57 @@
   }
 
   .tiptap .collaboration-carets__caret {
-    border-left: 2px solid;
-    border-right: 0;
-    margin-left: -1px;
-    margin-right: -1px;
     pointer-events: none;
     position: relative;
     word-break: normal;
   }
 
-  .tiptap .collaboration-carets__label {
-    border-radius: 6px 6px 6px 0;
-    color: #fff;
-    font-size: 0.75rem;
-    font-weight: 700;
-    left: -2px;
-    line-height: 1.3;
-    padding: 0.125rem 0.5rem;
+  .tiptap .collaboration-carets__pin {
+    height: 100%;
+    left: 0;
     position: absolute;
-    top: -1.6em;
+    top: 0;
+    width: 0;
+    will-change: translate;
+  }
+
+  .tiptap .collaboration-carets__line {
+    background: var(--color-ink);
+    border-radius: 1px;
+    bottom: 0;
+    left: -1px;
+    position: absolute;
+    top: 0;
+    width: 2px;
+  }
+
+  .tiptap .collaboration-carets__avatar {
+    background: var(--color-ink);
+    border: 2px solid var(--color-surface);
+    border-radius: 9999px;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+    box-sizing: border-box;
+    color: var(--color-on-ink);
+    display: grid;
+    font-size: 0.75rem;
+    font-weight: 800;
+    height: 2rem;
+    left: -1px;
+    overflow: hidden;
+    place-items: center;
+    position: absolute;
+    top: -2.25rem;
+    transform: translateX(-50%);
     user-select: none;
-    white-space: nowrap;
+    width: 2rem;
+  }
+
+  .tiptap .collaboration-carets__avatar img {
+    height: 100%;
+    margin: 0;
+    max-width: none;
+    object-fit: cover;
+    width: 100%;
   }
 
   .tiptap mark {
@@ -402,27 +481,44 @@
   }
 }
 
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-group(note),
+::view-transition-image-pair(note),
+::view-transition-new(note) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  opacity: 0;
+}
+
 @media print {
   @page {
     size: A4;
-    margin: 0;
+    margin: 12mm 0 0;
+
+    @top-right {
+      content: counter(page);
+      padding-right: 14mm;
+      vertical-align: middle;
+      color: #6A6A64;
+      font: 600 10pt Manrope, system-ui, sans-serif;
+    }
   }
 
-  :root,
   :root[data-theme="dark"] {
-    --c-paper: #F6F6F4;
+    --c-paper: #FFFFFF;
     --c-surface: #FFFFFF;
-    --c-tint: #EDEDE9;
+    --c-tint: #F3F3F1;
     --c-ink: #1C1C1B;
     --c-ink-soft: #3F3F3B;
     --c-ink-faint: #6A6A64;
-    --c-line: #E3E3DF;
+    --c-on-ink: #FFFFFF;
+    --c-line: #EBEBE8;
+    --c-control: #8C8C86;
     --c-mark: rgb(244 201 93 / 0.5);
-  }
-
-  .print-sheet {
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
   }
 
   * {
@@ -430,19 +526,26 @@
     -webkit-print-color-adjust: exact;
   }
 
-  input::placeholder {
+  input::placeholder,
+  textarea::placeholder {
     color: transparent;
   }
 
   .collaboration-carets__caret,
-  .collaboration-carets__label,
+  .collaboration-carets__pin,
   .column-resize-handle {
     display: none;
   }
 
+  .tiptap thead {
+    display: table-header-group;
+  }
+
+  .tiptap img,
   .tiptap table,
   .tiptap pre,
   .tiptap blockquote,
+  .tiptap tr,
   .tiptap li {
     break-inside: avoid;
   }
