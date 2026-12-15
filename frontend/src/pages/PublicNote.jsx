@@ -35,7 +35,7 @@ export default function PublicNote() {
   }, [token]);
 
   useEffect(() => {
-    if (note) document.title = `${note.title || "Sin título"} · ${brand.name}`;
+    if (note) document.title = `${note.title || "Sin título"} - ${brand.name}`;
   }, [note]);
 
   useEffect(() => {

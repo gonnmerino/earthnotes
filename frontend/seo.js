@@ -7,7 +7,7 @@ export const PRIVATE_PATHS = ['/admin', '/calendar', '/join/', '/n/']
 export function seoPlugin(rawSiteUrl) {
   const base = (rawSiteUrl ?? '').trim().replace(/\/+$/, '')
   const absolute = (path) => (base ? `${base}${path}` : path)
-  const title = `${brand.name} · ${brand.tagline}`
+  const title = `${brand.name} - ${brand.tagline}`.toLowerCase()
 
   const jsonLd = () =>
     JSON.stringify({
