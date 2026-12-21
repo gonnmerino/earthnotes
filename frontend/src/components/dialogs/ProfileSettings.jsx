@@ -42,7 +42,7 @@ export default function ProfileSettings() {
         </div>
         <div className="flex min-w-0 flex-col gap-1">
           <p className="truncate text-xl font-extrabold text-ink">{user.name}</p>
-          <p className="truncate text-sm font-semibold text-ink-faint">{user.email}</p>
+          <p className="truncate text-sm font-semibold text-ink-faint">{user.email ?? "Sin correo asociado"}</p>
         </div>
       </div>
       <input ref={inputRef} type="file" accept={IMAGE_ACCEPT} onChange={handleFile} className="hidden"/>

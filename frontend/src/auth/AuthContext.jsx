@@ -37,8 +37,27 @@ export function AuthProvider({children}) {
 
     const data = await res.json()
     if(!res.ok) throw new Error(data.error)
+    return data
+  }
 
-    await login(email, password)
+  const verifyEmail = async (email, code) => {
+    const res = await apiFetch("/auth/verify-email", {
+      method: "POST",
+      body: JSON.stringify({email, code})
+    })
+    const data = await res.json()
+    if(!res.ok) throw new Error(data.error)
+    setAccessToken(data.accessToken)
+    setUser(data.user)
+  }
+
+  const resendCode = async (email) => {
+    const res = await apiFetch("/auth/resend-code", {
+      method: "POST",
+      body: JSON.stringify({email})
+    })
+    const data = await res.json()
+    if(!res.ok) throw new Error(data.error)
   }
 
   const logout = async() => {
@@ -52,7 +71,7 @@ export function AuthProvider({children}) {
   const setAvatar = (avatarId) => setUser((current) => ({...current, avatar_id: avatarId}))
 
   return (
-    <AuthContext.Provider value={{user, loading, login, register, logout, setAvatar}}>
+    <AuthContext.Provider value={{user, loading, login, register, verifyEmail, resendCode, logout, setAvatar}}>
       {children}
     </AuthContext.Provider>
   )

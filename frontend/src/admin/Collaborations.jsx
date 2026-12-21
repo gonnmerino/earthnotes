@@ -26,7 +26,7 @@ function Member({member, dimmed}) {
           {member.name}
           {member.banned_at && <Suspended/>}
         </p>
-        <p className="truncate text-xs text-ink-faint">{member.email}</p>
+        <p className="truncate text-xs text-ink-faint">{member.email ?? "Sin correo asociado"}</p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {member.editors > 0 && <span className={chip}>{plural(member.editors, "nota como editor", "notas como editor")}</span>}
@@ -49,7 +49,7 @@ function Owner({owner}) {
             {owner.name}
             {blocked && <Suspended/>}
           </p>
-          <p className="truncate text-xs text-ink-faint">{owner.email}</p>
+          <p className="truncate text-xs text-ink-faint">{owner.email ?? "Sin correo asociado"}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {blocked && <span className={`${badge} bg-red-600/10 text-red-600`}>Notas inaccesibles</span>}

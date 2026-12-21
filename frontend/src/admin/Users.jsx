@@ -91,7 +91,7 @@ export default function Users() {
                   {item.name}
                   {item.id === me.id && <span className="ml-2 text-xs font-semibold text-ink-faint">Vos</span>}
                 </p>
-                <p className="truncate text-xs text-ink-faint">{item.email}</p>
+                <p className="truncate text-xs text-ink-faint">{item.email ?? "Sin correo asociado"}</p>
               </div>
               <p className="text-xs font-semibold text-ink-faint">
                 {plural(item.notes, "nota", "notas")} · {plural(item.collaborators, "colaborador", "colaboradores")}

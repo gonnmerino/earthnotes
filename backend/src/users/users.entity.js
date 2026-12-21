@@ -14,10 +14,12 @@ export const UsersEntity = new EntitySchema({
     email: {
       type: 'text',
       unique: true,
+      nullable: true,
     },
     password_hash: {
       type: 'text',
       select: false,
+      nullable: true,
     },
     role: {
       type: 'text',

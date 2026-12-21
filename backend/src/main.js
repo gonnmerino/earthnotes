@@ -6,6 +6,9 @@ import { BadRequestException, StandardSchemaValidationPipe } from '@nestjs/commo
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  // Detrás de nginx/Caddy hay que confiar en el proxy para ver la IP real del cliente (límite por IP)
+  if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
+
   app.setGlobalPrefix('/api/v1');
   app.enableCors({
     origin: process.env.FRONTEND_URL,

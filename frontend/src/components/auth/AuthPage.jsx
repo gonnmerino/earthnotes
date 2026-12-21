@@ -1,7 +1,18 @@
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import {useAuth} from "../../auth/AuthContext.jsx";
-import {btnPrimary, input, pageTitle, sectionLabel} from "../../utils/menuStyles.js";
+import {btnPrimary, btnSoft, input, pageTitle, sectionLabel} from "../../utils/menuStyles.js";
 import Brand from "../../ui/Brand.jsx";
+import VerifyEmail from "./VerifyEmail.jsx";
+
+const API_URL = import.meta.env.VITE_API_URL;
+
+const OAUTH_ERRORS = {
+  denied: "Cancelaste el acceso con ese proveedor.",
+  state: "La sesión de acceso expiró. Intentá de nuevo.",
+  banned: "Tu cuenta está suspendida.",
+  provider: "Ese proveedor no está disponible.",
+  failed: "No pudimos iniciar sesión con ese proveedor. Intentá de nuevo.",
+};
 
 export default function AuthPage() {
   const {login, register} = useAuth();
@@ -11,6 +22,21 @@ export default function AuthPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [providers, setProviders] = useState([]);
+  const [pendingEmail, setPendingEmail] = useState(null);
+
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get("auth_error");
+    if (code) {
+      setError(OAUTH_ERRORS[code] ?? OAUTH_ERRORS.failed);
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+
+    fetch(`${API_URL}/auth/providers`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then(setProviders)
+      .catch(() => setProviders([]));
+  }, []);
 
   const isLogin = mode === "login";
 
@@ -23,6 +49,9 @@ export default function AuthPage() {
         await login(email, password);
       } else {
         await register(name, email, password);
+        setPassword("");
+        setPendingEmail(email);
+        setSubmitting(false);
       }
     } catch (err) {
       setError(err.message);
@@ -43,6 +72,9 @@ export default function AuthPage() {
 
       <div className="grid flex-1 place-items-center px-6 pb-16">
         <section className="w-full max-w-md animate-rise rounded-ui border border-line bg-surface p-6 shadow-soft sm:p-8">
+          {pendingEmail ? (
+            <VerifyEmail email={pendingEmail} onBack={() => setPendingEmail(null)}/>
+          ) : (<>
           <div role="tablist" aria-label="Acceso" style={{animationDelay: "80ms"}} className="mb-8 flex animate-rise gap-1 rounded-ui bg-tint p-1">
             {[["login", "Iniciar sesión"], ["register", "Crear cuenta"]].map(([value, label]) => (
               <button
@@ -98,6 +130,18 @@ export default function AuthPage() {
             </button>
             </div>
           </form>
+
+          {providers.length > 0 && (
+            <div style={{animationDelay: "320ms"}} className="mt-8 flex animate-rise flex-col gap-3">
+              <p className={`${sectionLabel} text-center`}>o continuá con</p>
+              {providers.map(({id, label}) => (
+                <a key={id} href={`${API_URL}/auth/${id}`} className={`${btnSoft} w-full`}>
+                  {label}
+                </a>
+              ))}
+            </div>
+          )}
+          </>)}
         </section>
       </div>
     </main>

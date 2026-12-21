@@ -69,7 +69,9 @@ Variables de `backend/.env`:
 | `FRONTEND_URL` | Origen del frontend, para CORS |
 | `COLLAB_PORT` | Puerto del servidor de colaboración (por defecto `1234`) |
 | `COOKIE_SECURE` | `true` en producción (HTTPS) |
+| `TRUST_PROXY` | Cantidad de proxies delante del backend (`1` con nginx/Caddy). Necesario en producción para que el límite de peticiones use la IP real del cliente |
 | `COOKIE_SAME_SITE` | `lax` o `none` según el dominio del frontend |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Servidor SMTP para enviar el código de verificación del registro. Obligatorio en producción; en desarrollo, sin `SMTP_HOST`, el código se imprime en la consola del backend |
 | `GEMINI_API_KEY` | Clave de la API de Gemini para el chat |
 | `GEMINI_MODEL` | Modelo de Gemini a usar |
 | `CHAT_DAILY_LIMIT` | Mensajes de chat permitidos por usuario y día (por defecto `50`) |

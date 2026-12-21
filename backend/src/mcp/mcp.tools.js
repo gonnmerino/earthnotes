@@ -12,6 +12,11 @@ export const errorResult = (message) => ({
   content: [{ type: 'text', text: message }],
 });
 
+// Algunos modelos mandan los saltos de línea como texto literal (backslash + n) en vez de un salto real.
+// Solo se corrige si el texto no tiene ningún salto real, para no tocar contenido que ya viene bien.
+export const unescapeNewlines = (text) =>
+  text.includes('\\n') && !/[\r\n]/.test(text) ? text.replace(/(?:\\r)?\\n/g, '\n') : text;
+
 const joinMarkdown = (content, text) => {
   const base = content.replace(/\s+$/, '');
   if (!base) return text;
@@ -101,7 +106,7 @@ export function registerNoteTools(server, userId, notesService, context = {}) {
       },
     },
     guarded(async ({ title, content }) => {
-      const note = await notesService.createNote(userId, { title, content, is_pinned: false });
+      const note = await notesService.createNote(userId, { title, content: unescapeNewlines(content), is_pinned: false });
       notify({ type: 'created', noteId: note.id, title: note.title, text: content });
       return textResult({ id: note.id, title: note.title });
     }),
@@ -111,13 +116,15 @@ export function registerNoteTools(server, userId, notesService, context = {}) {
     'append_text',
     {
       description:
-        'Agrega texto en markdown al final de una nota existente. Si la nota termina en una lista y el texto es un ítem ("- ..."), se continúa la lista. Para insertar en otro lugar (por ejemplo antes de una línea de total) usá replace_text. Usá las palabras del usuario, no inventes datos.',
+        'Agrega texto en markdown al final de una nota existente. Si la nota termina en una lista y el texto es un ítem ("- ..."), se continúa la lista. Para insertar en otro lugar (por ejemplo antes de una línea de total) usá replace_text. Usá las palabras del usuario, no inventes datos. Los saltos de línea van como saltos reales, nunca como la secuencia escapada "\\n".',
       inputSchema: {
         note_id: noteIdSchema,
         text: z.string().min(1).max(5000).describe('Texto en markdown a agregar'),
       },
     },
-    guarded(async ({ note_id, text }) => {
+    guarded(async ({ note_id, text: rawText }) => {
+      const text = unescapeNewlines(rawText).trim();
+      if (!text) return errorResult('El texto está vacío');
       const note = await notesService.personalNoteFromUser(userId, note_id);
       if (!note) return errorResult('Nota no encontrada');
       await notesService.replaceContentWithSnapshot(userId, note_id, joinMarkdown(note.content, text), batchId);
@@ -137,9 +144,12 @@ export function registerNoteTools(server, userId, notesService, context = {}) {
         new_text: z.string().max(5000).describe('Texto nuevo'),
       },
     },
-    guarded(async ({ note_id, old_text, new_text }) => {
+    guarded(async ({ note_id, old_text: rawOld, new_text: rawNew }) => {
       const note = await notesService.personalNoteFromUser(userId, note_id);
       if (!note) return errorResult('Nota no encontrada');
+      const new_text = unescapeNewlines(rawNew);
+      // old_text se busca tal cual; si no aparece, se prueba con los saltos de línea corregidos
+      const old_text = note.content.includes(rawOld) ? rawOld : unescapeNewlines(rawOld);
       const occurrences = note.content.split(old_text).length - 1;
       if (occurrences === 0) return errorResult('old_text no aparece en la nota. Volvé a leerla con read_note.');
       if (occurrences > 1)
