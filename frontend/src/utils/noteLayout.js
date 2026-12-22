@@ -1,21 +1,8 @@
-import {summaryOf} from "./notePreview.js"
-
 export const GAP = 16
-export const STEP = 8
-export const MIN_HEIGHT = 120
-export const MAX_HEIGHT = 640
 
-// Alturas tipo "Pinterest": cada nota tiene la suya (según su contenido, o la que eligió el usuario)
-// y se acomoda en la columna más corta, así no quedan huecos entre tarjetas.
-const HEIGHTS = {
-  short: [152, 200, 248],
-  medium: [200, 248, 296],
-  long: [248, 296, 344],
-  full: [296, 344, 392, 440],
-  cover: [200, 248, 296, 344, 392],
-}
-
-export const PRESETS = [176, 256, 360, 480]
+// Alturas tipo "Pinterest": cada lugar de la grilla tiene la suya (al azar pero siempre la misma)
+// y cada tarjeta se acomoda en la columna más corta, así no quedan huecos entre tarjetas.
+const HEIGHTS = [168, 208, 256, 304, 352, 400]
 
 export const columnsFor = (count) => {
   if (count <= 1) return 1
@@ -41,20 +28,6 @@ export const columnsAt = (viewport, columns) => {
 export const SIDES_FROM = 4
 export const SIDES_VIEWPORT = 1536
 
-const LINE_WEIGHT = 45
-
-const weightOf = (note) => {
-  const lines = (note.content ?? "").split("\n").filter((line) => line.trim()).length
-  return Math.max(summaryOf(note).replace(/\s+/g, " ").length, lines * LINE_WEIGHT)
-}
-
-const sizeOf = (length) => {
-  if (length > 240) return "full"
-  if (length > 120) return "long"
-  if (length > 40) return "medium"
-  return "short"
-}
-
 export const hashOf = (text) => {
   let hash = 2166136261
   for (const char of text) {
@@ -64,14 +37,7 @@ export const hashOf = (text) => {
   return hash >>> 0
 }
 
-export const clampHeight = (height) => Math.max(MIN_HEIGHT, Math.min(MAX_HEIGHT, Math.round(height / STEP) * STEP))
-
-export function heightFor(note, sizes) {
-  const saved = sizes?.[note.id]
-  if (typeof saved === "number") return clampHeight(saved)
-  const heights = HEIGHTS[note.cover ? "cover" : sizeOf(weightOf(note))]
-  return heights[(hashOf(note.id) >>> 4) % heights.length]
-}
+export const slotHeight = (index) => HEIGHTS[hashOf(`slot-${index}`) % HEIGHTS.length]
 
 // Cada nota va en la columna más baja. `offsets` son los alto ocupados al empezar (por ejemplo, bajo el saludo).
 export function place(heights, offsets) {

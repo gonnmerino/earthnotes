@@ -607,8 +607,3 @@ body.dragging-card * {
   user-select: none !important;
 }
 
-body.resizing-card,
-body.resizing-card * {
-  cursor: ns-resize !important;
-  user-select: none !important;
-}

@@ -39,11 +39,5 @@ export const UsersEntity = new EntitySchema({
       nullable: true,
       select: false,
     },
-    // Tamaño de cada nota en Hoy (alto en px: { [noteId]: 240 })
-    home_sizes: {
-      type: 'jsonb',
-      nullable: true,
-      select: false,
-    },
   },
 });

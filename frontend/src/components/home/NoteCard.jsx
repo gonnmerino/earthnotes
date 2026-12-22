@@ -14,7 +14,7 @@ const STATES = {
 // `ghost` es la copia que sigue al puntero mientras se arrastra: no abre la nota ni se anima
 const EXPO = "cubic-bezier(0.16, 1, 0.3, 1)";
 
-export default function NoteCard({note, index, layout, moving = false, onOpen, bind, onResizeStart, state, ghost = false}) {
+export default function NoteCard({note, index, layout, moving = false, onOpen, bind, state, ghost = false}) {
   const {t} = useI18n();
   const cover = note.cover;
   const title = note.title || t("Sin título");
@@ -49,16 +49,8 @@ export default function NoteCard({note, index, layout, moving = false, onOpen, b
   if (ghost) return <div style={{height: layout.height}} className="pointer-events-none">{face}</div>;
 
   return (
-    <div style={wrapper} className="group/card" {...bind}>
+    <div style={wrapper} {...bind}>
       {face}
-      <span
-        aria-hidden="true"
-        onPointerDown={onResizeStart}
-        title={t("Cambiar tamaño")}
-        className="absolute bottom-1 left-1/2 z-10 flex h-6 w-14 -translate-x-1/2 cursor-ns-resize touch-none items-center justify-center text-ink-faint opacity-0 transition-opacity duration-200 hover:text-ink group-hover/card:opacity-100 [@media(hover:none)]:hidden"
-      >
-        <span className="h-1 w-8 rounded-full bg-current opacity-60"/>
-      </span>
     </div>
   );
 }

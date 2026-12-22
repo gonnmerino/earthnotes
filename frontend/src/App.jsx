@@ -32,9 +32,14 @@ const saveSidebarPref = (open) => {
   }
 }
 
-async function fetchLayout() {
-  const res = await apiFetch("/notes/order")
-  return res.ok ? res.json() : null
+// Orden al azar de las notas: cambia cada vez que se entra a la app, como el inicio de Pinterest
+function shuffled(ids) {
+  const result = [...ids]
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]]
+  }
+  return result
 }
 
 async function fetchNotes() {
@@ -55,7 +60,7 @@ export default function App() {
   // La app no se pinta hasta terminar la primera carga: así no aparece vacía y luego se rearma con las notas
   const [booted, setBooted] = useState(false);
   const [notes, setNotes] = useState([]);
-  const [layout, setLayout] = useState({ids: [], sizes: {}});
+  const [order, setOrder] = useState([]);
   const [noteToDelete, setNoteToDelete] = useState(null);
   const [noteToLeave, setNoteToLeave] = useState(null);
   const [requestSent, setRequestSent] = useState(false);
@@ -77,10 +82,12 @@ export default function App() {
   }, [])
 
   const loadNotes = useCallback(async () => {
-    const [fresh, saved] = await Promise.all([fetchNotes(), fetchLayout()])
+    const fresh = await fetchNotes()
     if (!fresh) return
     setNotes(fresh)
-    if (saved) setLayout({ids: saved.ids ?? [], sizes: saved.sizes ?? {}})
+    // Se mezcla una sola vez por entrada: las notas nuevas que lleguen después van al principio
+    const ids = fresh.map((note) => note.id)
+    setOrder((current) => current.some((id) => ids.includes(id)) ? current : shuffled(ids))
     setNotesLoaded(true)
   }, [])
 
@@ -220,10 +227,6 @@ export default function App() {
     setNotes((prev) => prev.map((note) => note.id === updated.id ? updated : note));
   }, [])
 
-  const saveLayout = useCallback((next) => {
-    setLayout(next)
-    apiFetch("/notes/order", {method: "PUT", body: JSON.stringify(next)})
-  }, [])
 
   const closeSidebarOnMobile = () => {
     if (!isDesktop()) setSidebarOpen(false)
@@ -328,7 +331,7 @@ export default function App() {
         ) : calendarOpen ? (
           <Calendar sidebarOpen={sidebarOpen} onOpenSidebar={openSidebar}/>
         ) : (
-          <Home onComposing={setComposing} sidebarOpen={sidebarOpen} onOpenSidebar={openSidebar} notes={notes} layout={layout} onLayoutChange={saveLayout} togglePinned={togglePinned} onDelete={setNoteToDelete} onLeave={setNoteToLeave} result={chatResult} onResult={setChatResult} onNotesChanged={loadNotes} onOpenNote={handleActiveNote} onOpenCalendar={openCalendar}/>
+          <Home onComposing={setComposing} sidebarOpen={sidebarOpen} onOpenSidebar={openSidebar} notes={notes} order={order} onOrderChange={setOrder} togglePinned={togglePinned} onDelete={setNoteToDelete} onLeave={setNoteToLeave} result={chatResult} onResult={setChatResult} onNotesChanged={loadNotes} onOpenNote={handleActiveNote} onOpenCalendar={openCalendar}/>
         )}
         <Dock visible={!sidebarOpen && !composing} view={view} notes={notes} activeId={activeNote} onOpenSidebar={openSidebar} onHome={goHome} onCalendar={openCalendar} onAdmin={openAdmin} onSearch={openSearch} onNewNote={handleNewNote} onSelect={handleActiveNote} onRestore={restoreNote} togglePinned={togglePinned}/>
       </div>

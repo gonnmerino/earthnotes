@@ -20,5 +20,4 @@ export const updateContentSchema = z.object({
 
 export const homeOrderSchema = z.object({
   ids: z.array(z.string().max(100)).max(5000),
-  sizes: z.record(z.string().max(100), z.number().int().min(80).max(1200)).optional(),
 });
