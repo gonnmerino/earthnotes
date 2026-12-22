@@ -1,15 +1,15 @@
 import {useLayoutEffect, useRef, useState} from "react";
 import {createPortal} from "react-dom";
 import {useNoteDrag} from "./useNoteDrag.js";
-import {summaryOf} from "../../utils/notePreview.js";
-import {columnsFor, layoutOf, rowSize, rowsFor, sizeOf} from "../../utils/noteLayout.js";
+import {columnsFor, hashOf, layoutOf, rowSize, rowsFor} from "../../utils/noteLayout.js";
 import NoteCard from "./NoteCard.jsx";
 
-const LINE_WEIGHT = 45;
+// El tamaño pertenece al lugar de la grilla y no a la nota: así, al intercambiar dos notas solo esas dos cambian de sitio
+const SLOT_SIZES = ["medium", "long", "full", "medium", "long"];
 
-const weightOf = (note) => {
-  const lines = (note.content ?? "").split("\n").filter((line) => line.trim()).length;
-  return Math.max(summaryOf(note).replace(/\s+/g, " ").length, lines * LINE_WEIGHT);
+const slotLayout = (index, canWide) => {
+  const id = `slot-${index}`;
+  return layoutOf({id}, SLOT_SIZES[hashOf(id) % SLOT_SIZES.length], canWide);
 };
 
 const template = (columns) => `repeat(${columns}, minmax(0, 1fr))`;
@@ -65,8 +65,7 @@ export default function NoteGrid({notes, onOpen, lead, onReorder, onMenu}) {
         </div>
       )}
       {notes.map((note, index) => {
-        const size = sizeOf(weightOf(note));
-        const layout = layoutOf(note, size, columns > 1 && notes.length > 3);
+        const layout = slotLayout(index, columns > 1 && notes.length > 3);
         const state = drag?.note.id === note.id ? "dragging" : drag?.overId === note.id ? "target" : undefined;
         return <NoteCard key={note.id} note={note} index={index} layout={layout} onOpen={onOpen} bind={bind(note, layout)} state={state}/>;
       })}

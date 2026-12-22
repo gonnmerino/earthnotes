@@ -17,19 +17,22 @@ export default function NoteCard({note, index, layout, onOpen, bind, state, ghos
   const {t} = useI18n();
   const cover = note.cover;
   const title = note.title || t("Sin título");
-  const [rise] = useState(() => !isTransitioning());
+  const [rise, setRise] = useState(() => !isTransitioning());
+  const [delay] = useState(() => Math.min(index, 12) * 40);
+  // Al terminar la entrada se quita la animación: si no, al reordenar React mueve el nodo en el DOM y el navegador la repite
+  const settle = (event) => event.target === event.currentTarget && setRise(false);
   const wrapper = {gridRow: `span ${layout.rows}`, gridColumn: layout.wide ? "span 2" : undefined};
-  const cardStyle = {height: heightOf(layout.rows), animationDelay: ghost ? undefined : `${Math.min(index, 12) * 40}ms`};
+  const cardStyle = {height: heightOf(layout.rows), animationDelay: ghost ? undefined : `${delay}ms`};
   const entry = rise && !ghost ? "animate-rise" : "";
   const open = (event) => onOpen(note, originOf(event));
   const className = `${card} ${entry} ${state ? STATES[state] : ""} ${cover ? "bg-tint shadow-soft" : "bg-surface p-5 shadow-soft ring-1 ring-line"}`;
 
   const face = cover ? (
-    <button type="button" data-note-id={note.id} onClick={open} aria-label={title} style={cardStyle} className={className}>
+    <button type="button" data-note-id={note.id} onClick={open} onAnimationEnd={settle} aria-label={title} style={cardStyle} className={className}>
       <img src={thumbSrc(cover.id)} alt="" loading="lazy" draggable={false} className="absolute inset-0 size-full object-cover transition-transform duration-800 ease-expo group-hover:scale-[1.05]"/>
     </button>
   ) : (
-    <button type="button" data-note-id={note.id} onClick={open} aria-label={title} style={cardStyle} className={className}>
+    <button type="button" data-note-id={note.id} onClick={open} onAnimationEnd={settle} aria-label={title} style={cardStyle} className={className}>
       <NotePreview note={note}/>
     </button>
   );
