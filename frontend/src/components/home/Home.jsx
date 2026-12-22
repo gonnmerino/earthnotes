@@ -3,7 +3,7 @@ import {useAuth} from "../../auth/AuthContext.jsx";
 import {centerHome, pageTitle} from "../../utils/menuStyles.js";
 import {isTransitioning, withTransition} from "../../utils/viewTransition.js";
 import {isMobileNow, useKeyboardInset} from "../../utils/mobile.js";
-import {DEFAULT_SIZE, gridWidth} from "../../utils/noteLayout.js";
+import {gridWidth, heightFor} from "../../utils/noteLayout.js";
 import ChangeIsland from "./ChangeIsland.jsx";
 import Composer from "./Composer.jsx";
 import NoteGrid from "./NoteGrid.jsx";
@@ -22,6 +22,9 @@ const moment = (t) => {
   if (hour >= 12 && hour < 20) return {greeting: t("Buenas tardes"), question: t("¿Cómo va tu día?")};
   return {greeting: t("Buenas noches"), question: t("¿Cómo te fue hoy?")};
 };
+
+// Solo se guardan alturas de notas que existen
+const keepExisting = (sizes, ids) => Object.fromEntries(Object.entries(sizes).filter(([id, value]) => typeof value === "number" && ids.includes(id)));
 
 const updatedAt = (note) => Date.parse(note.updated_at) || 0;
 
@@ -53,14 +56,14 @@ export default function Home({sidebarOpen, onOpenSidebar, notes, layout, onLayou
     const to = ids.indexOf(targetId);
     if (from < 0 || to < 0) return;
     [ids[from], ids[to]] = [ids[to], ids[from]];
-    onLayoutChange({ids, sizes: layout.sizes});
+    // Las dos notas también se intercambian el alto: así el resto de las tarjetas no se mueve
+    const sizes = {...layout.sizes, [movedId]: heightFor(sorted[to], layout.sizes), [targetId]: heightFor(sorted[from], layout.sizes)};
+    onLayoutChange({ids, sizes: keepExisting(sizes, ids)});
   };
 
-  // Solo se guardan los tamaños distintos del estándar y de notas que existen
-  const resize = (id, size) => {
+  const resize = (id, height) => {
     const ids = sorted.map((note) => note.id);
-    const sizes = Object.fromEntries(Object.entries({...layout.sizes, [id]: size}).filter(([key, value]) => value !== DEFAULT_SIZE && ids.includes(key)));
-    onLayoutChange({ids, sizes});
+    onLayoutChange({ids, sizes: keepExisting({...layout.sizes, [id]: height}, ids)});
   };
 
   const keyboard = useKeyboardInset();
@@ -105,7 +108,7 @@ export default function Home({sidebarOpen, onOpenSidebar, notes, layout, onLayou
           {sorted.length > 0 ? <NoteGrid notes={sorted} sizes={layout.sizes} onOpen={openNote} lead={lead} onReorder={reorder} onResize={resize} onMenu={setMenu}/> : lead}
         </div>
       </main>
-      <NoteContextMenu menu={menu} size={menu ? layout.sizes[menu.note.id] ?? DEFAULT_SIZE : DEFAULT_SIZE} onResize={resize} onClose={closeMenu} onPin={togglePinned} onDelete={onDelete} onLeave={onLeave}/>
+      <NoteContextMenu menu={menu} height={menu ? heightFor(menu.note, layout.sizes) : 0} onResize={resize} onClose={closeMenu} onPin={togglePinned} onDelete={onDelete} onLeave={onLeave}/>
     </>
   );
 }

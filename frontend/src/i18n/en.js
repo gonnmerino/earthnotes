@@ -94,6 +94,8 @@ export default {
   "Ancha": "Wide",
   "Alta": "Tall",
   "Grande": "Large",
+  "Mediana": "Medium",
+  "Muy grande": "Extra large",
   "Cambiar tamaño": "Resize",
   "Fijar": "Pin",
   "Desfijar": "Unpin",

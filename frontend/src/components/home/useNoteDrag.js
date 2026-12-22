@@ -1,56 +1,24 @@
-import {useEffect, useLayoutEffect, useRef, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 
 const HOLD_MS = 350; // en pantallas táctiles el arrastre empieza con una pulsación larga, para no pisar el scroll
 const MOUSE_MOVE_PX = 6;
 const TOUCH_CANCEL_PX = 10;
 const SCROLL_EDGE_PX = 72;
 const SCROLL_STEP_PX = 14;
-const MOVE_MS = 600;
-const MOVE_EASING = "cubic-bezier(0.16, 1, 0.3, 1)";
 
 const noteIdAt = (x, y) => document.elementFromPoint(x, y)?.closest("[data-note-id]")?.dataset.noteId;
 
 // Arrastrar para ordenar las notas de Hoy y menú contextual (clic derecho).
-// Mientras se arrastra solo se marca el destino; el orden cambia al soltar, con animación.
-export function useNoteDrag({gridRef, notes, sizes, onReorder, onMenu}) {
+// Mientras se arrastra solo se marca el destino; el orden cambia al soltar (las tarjetas se animan solas al cambiar de lugar).
+export function useNoteDrag({gridRef, notes, onReorder, onMenu}) {
   const [drag, setDrag] = useState(null);
   const session = useRef(null);
-  const before = useRef(null);
   const lastPointer = useRef("mouse");
   const latest = useRef({notes, onReorder, onMenu});
 
   useEffect(() => {
     latest.current = {notes, onReorder, onMenu};
   });
-
-  // Anima cada nota desde donde estaba hasta su nuevo lugar
-  useLayoutEffect(() => {
-    const rects = before.current;
-    before.current = null;
-    if (!rects || !gridRef.current) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    gridRef.current.querySelectorAll("[data-flip]").forEach((element) => {
-      const from = rects.get(element.dataset.flip);
-      if (!from) return;
-      const to = element.getBoundingClientRect();
-      const dx = from.left - to.left;
-      const dy = from.top - to.top;
-      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
-      element.animate(
-        [{transform: `translate(${dx}px, ${dy}px)`}, {transform: "none"}],
-        {duration: MOVE_MS, easing: MOVE_EASING},
-      );
-    });
-  }, [notes, sizes, gridRef]);
-
-  const measure = () => new Map(
-    [...gridRef.current.querySelectorAll("[data-flip]")].map((element) => [element.dataset.flip, element.getBoundingClientRect()]),
-  );
-
-  const snapshot = () => {
-    before.current = measure();
-  };
 
   const finish = () => {
     const s = session.current;
@@ -146,7 +114,6 @@ export function useNoteDrag({gridRef, notes, sizes, onReorder, onMenu}) {
       }
       finish();
       if (overId) {
-        snapshot();
         latest.current.onReorder?.(s.note.id, overId);
       }
     };
@@ -179,5 +146,5 @@ export function useNoteDrag({gridRef, notes, sizes, onReorder, onMenu}) {
     onDragStart: (event) => event.preventDefault(),
   });
 
-  return {drag, bind, snapshot};
+  return {drag, bind};
 }

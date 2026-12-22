@@ -1,6 +1,5 @@
 import {useState} from "react";
 import {thumbSrc} from "../../utils/images.js";
-import {heightOf} from "../../utils/noteLayout.js";
 import {isTransitioning, originOf} from "../../utils/viewTransition.js";
 import {useI18n} from "../../i18n/useI18n.js";
 import NotePreview from "./NotePreview.jsx";
@@ -13,7 +12,9 @@ const STATES = {
 };
 
 // `ghost` es la copia que sigue al puntero mientras se arrastra: no abre la nota ni se anima
-export default function NoteCard({note, index, layout, onOpen, bind, onResizeStart, state, ghost = false}) {
+const EXPO = "cubic-bezier(0.16, 1, 0.3, 1)";
+
+export default function NoteCard({note, index, layout, moving = false, onOpen, bind, onResizeStart, state, ghost = false}) {
   const {t} = useI18n();
   const cover = note.cover;
   const title = note.title || t("Sin título");
@@ -21,8 +22,16 @@ export default function NoteCard({note, index, layout, onOpen, bind, onResizeSta
   const [delay] = useState(() => Math.min(index, 12) * 40);
   // Al terminar la entrada se quita la animación: si no, al reordenar React mueve el nodo en el DOM y el navegador la repite
   const settle = (event) => event.target === event.currentTarget && setRise(false);
-  const wrapper = {gridRow: `span ${layout.rows}`, gridColumn: layout.cols > 1 ? `span ${layout.cols}` : undefined};
-  const cardStyle = {height: heightOf(layout.rows), animationDelay: ghost ? undefined : `${delay}ms`};
+  const wrapper = {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    width: layout.width,
+    height: layout.height,
+    transform: `translate(${layout.x}px, ${layout.y}px)`,
+    transition: moving ? `transform 600ms ${EXPO}, height 400ms ${EXPO}` : undefined,
+  };
+  const cardStyle = {height: "100%", animationDelay: ghost ? undefined : `${delay}ms`};
   const entry = rise && !ghost ? "animate-rise" : "";
   const open = (event) => onOpen(note, originOf(event));
   const className = `${card} ${entry} ${state ? STATES[state] : ""} ${cover ? "bg-tint shadow-soft" : "bg-surface p-5 shadow-soft ring-1 ring-line"}`;
@@ -37,18 +46,18 @@ export default function NoteCard({note, index, layout, onOpen, bind, onResizeSta
     </button>
   );
 
-  if (ghost) return <div style={{height: cardStyle.height}} className="pointer-events-none">{face}</div>;
+  if (ghost) return <div style={{height: layout.height}} className="pointer-events-none">{face}</div>;
 
   return (
-    <div style={wrapper} data-flip={note.id} className="group/card relative" {...bind}>
+    <div style={wrapper} className="group/card" {...bind}>
       {face}
       <span
         aria-hidden="true"
         onPointerDown={onResizeStart}
         title={t("Cambiar tamaño")}
-        className="absolute bottom-1.5 right-1.5 z-10 flex size-7 cursor-nwse-resize touch-none items-center justify-center rounded-full text-ink-faint opacity-0 transition-opacity duration-200 hover:text-ink group-hover/card:opacity-100 [@media(hover:none)]:hidden"
+        className="absolute bottom-1 left-1/2 z-10 flex h-6 w-14 -translate-x-1/2 cursor-ns-resize touch-none items-center justify-center text-ink-faint opacity-0 transition-opacity duration-200 hover:text-ink group-hover/card:opacity-100 [@media(hover:none)]:hidden"
       >
-        <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M13 6 6 13M13 10l-3 3"/></svg>
+        <span className="h-1 w-8 rounded-full bg-current opacity-60"/>
       </span>
     </div>
   );

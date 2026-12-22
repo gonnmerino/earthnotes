@@ -1,70 +1,78 @@
-import {useLayoutEffect, useRef, useState} from "react";
+import {useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {createPortal} from "react-dom";
 import {useNoteDrag} from "./useNoteDrag.js";
 import {useNoteResize} from "./useNoteResize.js";
-import {columnsFor, layoutOf, rowSize, unitRowsFor} from "../../utils/noteLayout.js";
+import {GAP, SIDES_FROM, SIDES_VIEWPORT, columnsAt, columnsFor, heightFor, place} from "../../utils/noteLayout.js";
 import NoteCard from "./NoteCard.jsx";
 
-const template = (columns) => `repeat(${columns}, minmax(0, 1fr))`;
+function useViewportWidth() {
+  const [width, setWidth] = useState(() => window.innerWidth);
+  useEffect(() => {
+    const update = () => setWidth(window.innerWidth);
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+  return width;
+}
 
-const FULL = "1 / -1";
-const SIDES_FROM = 4;
-
-const centerAt = (columns) => {
-  if (columns < SIDES_FROM) return FULL;
-  return `2 / span ${columns - 2}`;
-};
-
-function useHeightInRows(active) {
+function useSize(active, key) {
   const ref = useRef(null);
-  const [rows, setRows] = useState(40);
+  const [size, setSize] = useState({width: 0, height: 0});
 
   useLayoutEffect(() => {
     const element = ref.current;
     if (!active || !element) return;
-    const update = () => setRows(unitRowsFor(element.offsetHeight));
+    const update = () => setSize((current) => current.width === element.clientWidth && current.height === element.offsetHeight ? current : {width: element.clientWidth, height: element.offsetHeight});
     update();
     const observer = new ResizeObserver(update);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [active]);
+  }, [active, key]);
 
-  return [ref, rows];
+  return [ref, size];
 }
 
 export default function NoteGrid({notes, sizes, onOpen, lead, onReorder, onResize, onMenu}) {
   const columns = columnsFor(notes.length);
-  const around = columns >= SIDES_FROM;
-  const [leadRef, leadRows] = useHeightInRows(around);
-  const gridRef = useRef(null);
-  const {drag, bind, snapshot} = useNoteDrag({gridRef, notes, sizes, onReorder, onMenu});
-  const {resize, start} = useNoteResize({columns, snapshot, onResize});
-  const style = {
-    "--columns-base": template(Math.min(columns, 2)),
-    "--columns-md": template(Math.min(columns, 3)),
-    "--columns-xl": template(Math.min(columns, 4)),
-    "--columns-2xl": template(columns),
-    "--lead-base": FULL,
-    "--lead-md": FULL,
-    "--lead-xl": FULL,
-    "--lead-2xl": centerAt(columns),
-    gridAutoRows: rowSize,
-  };
+  const viewport = useViewportWidth();
+  const cols = columnsAt(viewport, columns);
+  // En pantallas muy anchas el saludo va en el medio y las notas lo rodean; si no, va arriba
+  const sides = columns >= SIDES_FROM && viewport >= SIDES_VIEWPORT;
+
+  const [gridRef, {width}] = useSize(true);
+  const [leadRef, {height: leadHeight}] = useSize(sides && width > 0, width);
+  const [moving, setMoving] = useState(false);
+  const {drag, bind} = useNoteDrag({gridRef, notes, onReorder, onMenu});
+  const {resize, start} = useNoteResize({onResize});
+
+  // Recién después de la primera pintura las tarjetas se animan al cambiar de lugar
+  const measured = width > 0;
+  useEffect(() => {
+    if (!measured) return;
+    const frame = requestAnimationFrame(() => setMoving(true));
+    return () => cancelAnimationFrame(frame);
+  }, [measured]);
+
+  const columnWidth = width > 0 ? (width - GAP * (cols - 1)) / cols : 0;
+  const heights = useMemo(() => notes.map((note) => heightFor(note, sizes)), [notes, sizes]);
+  const {positions, bottom} = useMemo(() => {
+    const offsets = Array.from({length: cols}, (_, column) => sides && column > 0 && column < cols - 1 ? leadHeight : 0);
+    return place(heights, offsets);
+  }, [heights, cols, sides, leadHeight]);
 
   const grid = (
-    <div ref={gridRef} style={style} className="mx-auto grid w-full max-w-(--grid-width) grid-flow-dense grid-cols-(--columns-base) gap-x-4 md:grid-cols-(--columns-md) xl:grid-cols-(--columns-xl) 2xl:grid-cols-(--columns-2xl)">
-      {around && (
-        <div style={{gridRow: `1 / span ${leadRows}`}} className="col-(--lead-base) md:col-(--lead-md) xl:col-(--lead-xl) 2xl:col-(--lead-2xl)">
-          <div ref={leadRef} className="pb-8">{lead}</div>
-        </div>
+    <div ref={gridRef} style={{height: width > 0 ? Math.max(bottom, sides ? leadHeight : 0) : undefined}} className="relative mx-auto w-full max-w-(--grid-width)">
+      {sides && width > 0 && (
+        <div ref={leadRef} style={{position: "absolute", top: 0, left: columnWidth + GAP, width: (cols - 2) * columnWidth + (cols - 3) * GAP}} className="pb-8">{lead}</div>
       )}
-      {notes.map((note, index) => {
-        const layout = layoutOf(sizes[note.id], columns);
+      {width > 0 && notes.map((note, index) => {
+        const {column, y} = positions[index];
+        const layout = {x: column * (columnWidth + GAP), y, width: columnWidth, height: heights[index]};
         const state = drag?.note.id === note.id ? "dragging" : drag?.overId === note.id ? "target" : undefined;
-        return <NoteCard key={note.id} note={note} index={index} layout={layout} onOpen={onOpen} bind={bind(note, layout)} onResizeStart={(event) => start(event, note, layout)} state={state}/>;
+        return <NoteCard key={note.id} note={note} index={index} layout={layout} moving={moving} onOpen={onOpen} bind={bind(note, layout)} onResizeStart={(event) => start(event, note, layout)} state={state}/>;
       })}
       {resize && createPortal(
-        <div style={{position: "fixed", left: resize.left, top: resize.top, width: resize.width, height: resize.height, zIndex: 60}} className="pointer-events-none border-2 border-dashed border-ink/50 bg-ink/5 transition-[width,height] duration-150 [border-radius:var(--radius-ui)]"/>,
+        <div style={{position: "fixed", left: resize.left, top: resize.top, width: resize.width, height: resize.height, zIndex: 60}} className="pointer-events-none border-2 border-dashed border-ink/50 bg-ink/5 transition-[height] duration-100 [border-radius:var(--radius-ui)]"/>,
         document.body,
       )}
       {drag && createPortal(
@@ -76,5 +84,5 @@ export default function NoteGrid({notes, sizes, onOpen, lead, onReorder, onResiz
     </div>
   );
 
-  return around ? grid : <>{lead}{grid}</>;
+  return sides ? grid : <>{lead}{grid}</>;
 }

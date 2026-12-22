@@ -3,23 +3,23 @@ import {createPortal} from "react-dom";
 import {menuItem, menuSurface, menuTitle} from "../../utils/menuStyles.js";
 import {useI18n} from "../../i18n/useI18n.js";
 import MenuIcon from "../../ui/MenuIcon.jsx";
-import {SIZES} from "../../utils/noteLayout.js";
+import {PRESETS} from "../../utils/noteLayout.js";
 
 const EDGE_GAP = 8;
 
-const SIZE_LABELS = {"1x1": "Pequeña", "2x1": "Ancha", "1x2": "Alta", "2x2": "Grande"};
+const SIZE_LABELS = ["Pequeña", "Mediana", "Grande", "Muy grande"];
 
-function SizeGlyph({size}) {
-  const [cols, rows] = size.split("x").map(Number);
+function SizeGlyph({index}) {
+  const height = 8 + index * 4.5;
   return (
     <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true">
-      <rect x={12 - cols * 4.5} y={12 - rows * 4.5} width={cols * 9} height={rows * 9} rx="2.5" fill="currentColor" opacity="0.85"/>
+      <rect x="6" y={12 - height / 2} width="12" height={height} rx="2.5" fill="currentColor" opacity="0.85"/>
     </svg>
   );
 }
 
 // Menú del clic derecho sobre una nota de Hoy
-export default function NoteContextMenu({menu, size, onResize, onClose, onPin, onDelete, onLeave}) {
+export default function NoteContextMenu({menu, height, onResize, onClose, onPin, onDelete, onLeave}) {
   const {t} = useI18n();
   const menuRef = useRef(null);
 
@@ -74,18 +74,18 @@ export default function NoteContextMenu({menu, size, onResize, onClose, onPin, o
       className={`${menuSurface} w-60`}
     >
       <div role="group" aria-label={t("Tamaño")} className="flex items-center gap-1 border-b border-line px-1.5 pb-2 pt-1">
-        {SIZES.map((option) => (
+        {PRESETS.map((option, index) => (
           <button
             key={option}
             type="button"
             role="menuitemradio"
-            aria-checked={option === size}
-            aria-label={t(SIZE_LABELS[option])}
-            title={t(SIZE_LABELS[option])}
+            aria-checked={option === height}
+            aria-label={t(SIZE_LABELS[index])}
+            title={t(SIZE_LABELS[index])}
             onClick={run((target) => onResize(target.id, option))}
-            className={`flex h-10 flex-1 cursor-pointer items-center justify-center rounded-xl text-ink-soft transition-colors hover:bg-ink/5 ${option === size ? "bg-ink/10 text-ink" : ""}`}
+            className={`flex h-10 flex-1 cursor-pointer items-center justify-center rounded-xl text-ink-soft transition-colors hover:bg-ink/5 ${option === height ? "bg-ink/10 text-ink" : ""}`}
           >
-            <SizeGlyph size={option}/>
+            <SizeGlyph index={index}/>
           </button>
         ))}
       </div>

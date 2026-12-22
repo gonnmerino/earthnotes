@@ -609,6 +609,6 @@ body.dragging-card * {
 
 body.resizing-card,
 body.resizing-card * {
-  cursor: nwse-resize !important;
+  cursor: ns-resize !important;
   user-select: none !important;
 }

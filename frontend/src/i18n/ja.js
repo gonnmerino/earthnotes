@@ -94,6 +94,8 @@ export default {
   "Ancha": "横長",
   "Alta": "縦長",
   "Grande": "大",
+  "Mediana": "中",
+  "Muy grande": "特大",
   "Cambiar tamaño": "サイズを変更",
   "Fijar": "固定",
   "Desfijar": "固定解除",
