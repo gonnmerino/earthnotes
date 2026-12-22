@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import {btnDanger, btnPrimary, sectionLabel} from "../../utils/menuStyles.js";
+import {btnDanger, btnPrimary, inputBase, sectionLabel} from "../../utils/menuStyles.js";
 import {brandPaths} from "../../utils/brandPaths.js";
 import {apiFetch} from "../../utils/client.js";
 import BrandIcon from "../../ui/BrandIcon.jsx";
@@ -8,7 +8,7 @@ import Icon from "../../ui/Icon.jsx";
 
 const MCP_URL = `${import.meta.env.VITE_API_URL}/mcp`;
 
-const nameInput = "h-11 min-w-0 flex-1 rounded-ui bg-tint px-4 text-base text-ink outline-none transition-shadow duration-300 placeholder:text-ink-faint focus:ring-2 focus:ring-ink/20";
+const nameInput = `h-11 flex-1 ${inputBase}`;
 
 const linkWithToken = (token) => `${MCP_URL}?token=${token}`;
 

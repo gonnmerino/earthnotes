@@ -556,3 +556,17 @@
     break-after: avoid;
   }
 }
+
+/* El autorrelleno del navegador pinta el campo de amarillo o azul: se mantiene el fondo suave.
+   Va fuera de las capas para ganarle a las utilidades de Tailwind (el aro de foco también usa box-shadow). */
+input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--c-tint) inset;
+  box-shadow: 0 0 0 1000px var(--c-tint) inset;
+  -webkit-text-fill-color: var(--c-ink);
+  caret-color: var(--c-ink);
+}
+
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--c-tint) inset, 0 0 0 2px color-mix(in srgb, var(--c-ink) 15%, transparent);
+  box-shadow: 0 0 0 1000px var(--c-tint) inset, 0 0 0 2px color-mix(in srgb, var(--c-ink) 15%, transparent);
+}

@@ -50,8 +50,10 @@ export const btnPrimary = `${btn} bg-ink text-on-ink shadow-soft`;
 export const btnSoft = `${btn} bg-tint text-ink hover:bg-line`;
 export const btnDanger = `${btn} text-red-600 hover:bg-red-600/10`;
 
-export const input =
-  "h-11 w-full rounded-ui border border-control bg-surface px-4 text-base text-ink outline-none transition-colors duration-300 placeholder:text-ink-faint focus:border-ink";
+// Campo suave: mismo fondo que el código de las notas, sin borde; al enfocar aparece un aro tenue.
+export const inputBase =
+  "w-full min-w-0 rounded-ui bg-tint px-4 text-base text-ink outline-none transition-shadow duration-300 placeholder:text-ink-faint focus:ring-2 focus:ring-ink/15";
+export const input = `h-11 ${inputBase}`;
 
 export const modal =
   "m-auto w-full max-w-md rounded-ui border border-line bg-surface p-0 text-ink shadow-lift backdrop:bg-ink/30 backdrop:backdrop-blur-sm open:animate-sheet max-sm:mb-0 max-sm:max-w-none max-sm:rounded-b-none";

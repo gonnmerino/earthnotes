@@ -1,6 +1,6 @@
 import {useEffect, useState} from "react";
 import {useAuth} from "../../auth/AuthContext.jsx";
-import {btnPrimary, btnSoft, input, pageTitle, sectionLabel} from "../../utils/menuStyles.js";
+import {btnPrimary, btnSoft, inputBase, pageTitle, sectionLabel} from "../../utils/menuStyles.js";
 
 const RESEND_SECONDS = 60;
 
@@ -59,7 +59,7 @@ export default function VerifyEmail({email, onBack}) {
           <input id="code" type="text" inputMode="numeric" pattern="\d{6}" maxLength={6} required autoFocus
                  autoComplete="one-time-code" placeholder="123456" value={code}
                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-                 className={`${input} text-center text-2xl tracking-[0.5em]`}/>
+                 className={`h-14 ${inputBase} text-center text-2xl font-bold tracking-[0.5em]`}/>
         </div>
 
         {error && <p role="alert" className="rounded-ui bg-red-600/10 px-4 py-3 text-sm font-semibold text-red-600">{error}</p>}

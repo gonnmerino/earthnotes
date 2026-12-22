@@ -1,4 +1,5 @@
 import Icon from "../ui/Icon.jsx";
+import {inputBase} from "../utils/menuStyles.js";
 
 export default function SearchField({value, onChange, placeholder}) {
   return (
@@ -12,7 +13,7 @@ export default function SearchField({value, onChange, placeholder}) {
         maxLength={100}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="h-11 w-full rounded-ui bg-tint pl-12 pr-4 text-base text-ink outline-none transition-shadow duration-300 placeholder:text-ink-faint focus:ring-2 focus:ring-ink/20"
+        className={`h-11 ${inputBase} pl-12`}
       />
     </div>
   );
