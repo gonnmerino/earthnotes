@@ -3,7 +3,7 @@ import {useAuth} from "../../auth/AuthContext.jsx";
 import {centerHome, pageTitle} from "../../utils/menuStyles.js";
 import {isTransitioning, withTransition} from "../../utils/viewTransition.js";
 import {isMobileNow, useKeyboardInset} from "../../utils/mobile.js";
-import {gridWidth} from "../../utils/noteLayout.js";
+import {DEFAULT_SIZE, gridWidth} from "../../utils/noteLayout.js";
 import ChangeIsland from "./ChangeIsland.jsx";
 import Composer from "./Composer.jsx";
 import NoteGrid from "./NoteGrid.jsx";
@@ -40,10 +40,10 @@ const arrange = (notes, order) => {
   });
 };
 
-export default function Home({sidebarOpen, onOpenSidebar, notes, order, onOrderChange, togglePinned, onDelete, onLeave, result, onResult, onNotesChanged, onOpenNote, onOpenCalendar, onComposing}) {
+export default function Home({sidebarOpen, onOpenSidebar, notes, layout, onLayoutChange, togglePinned, onDelete, onLeave, result, onResult, onNotesChanged, onOpenNote, onOpenCalendar, onComposing}) {
   const {user} = useAuth();
   const {t, locale} = useI18n();
-  const sorted = useMemo(() => arrange(notes, order), [notes, order]);
+  const sorted = useMemo(() => arrange(notes, layout.ids), [notes, layout.ids]);
   const [menu, setMenu] = useState(null);
   const closeMenu = useCallback(() => setMenu(null), []);
 
@@ -53,7 +53,14 @@ export default function Home({sidebarOpen, onOpenSidebar, notes, order, onOrderC
     const to = ids.indexOf(targetId);
     if (from < 0 || to < 0) return;
     [ids[from], ids[to]] = [ids[to], ids[from]];
-    onOrderChange(ids);
+    onLayoutChange({ids, sizes: layout.sizes});
+  };
+
+  // Solo se guardan los tamaños distintos del estándar y de notas que existen
+  const resize = (id, size) => {
+    const ids = sorted.map((note) => note.id);
+    const sizes = Object.fromEntries(Object.entries({...layout.sizes, [id]: size}).filter(([key, value]) => value !== DEFAULT_SIZE && ids.includes(key)));
+    onLayoutChange({ids, sizes});
   };
 
   const keyboard = useKeyboardInset();
@@ -95,10 +102,10 @@ export default function Home({sidebarOpen, onOpenSidebar, notes, order, onOrderC
       <TopBar sidebarOpen={sidebarOpen} onOpenSidebar={onOpenSidebar}/>
       <main className={`flex-1 overflow-y-auto ${centerHome(sidebarOpen)}`}>
         <div style={{"--grid-width": gridWidth(sorted.length)}} className="mx-auto flex w-full max-w-[calc(max(var(--grid-width),41.5rem)+3rem)] flex-col gap-8 px-6 pb-32 pt-4 max-lg:pb-60 sm:gap-12">
-          {sorted.length > 0 ? <NoteGrid notes={sorted} onOpen={openNote} lead={lead} onReorder={reorder} onMenu={setMenu}/> : lead}
+          {sorted.length > 0 ? <NoteGrid notes={sorted} sizes={layout.sizes} onOpen={openNote} lead={lead} onReorder={reorder} onResize={resize} onMenu={setMenu}/> : lead}
         </div>
       </main>
-      <NoteContextMenu menu={menu} onClose={closeMenu} onPin={togglePinned} onDelete={onDelete} onLeave={onLeave}/>
+      <NoteContextMenu menu={menu} size={menu ? layout.sizes[menu.note.id] ?? DEFAULT_SIZE : DEFAULT_SIZE} onResize={resize} onClose={closeMenu} onPin={togglePinned} onDelete={onDelete} onLeave={onLeave}/>
     </>
   );
 }

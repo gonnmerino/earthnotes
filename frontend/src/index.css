@@ -606,3 +606,9 @@ body.dragging-card * {
   cursor: grabbing !important;
   user-select: none !important;
 }
+
+body.resizing-card,
+body.resizing-card * {
+  cursor: nwse-resize !important;
+  user-select: none !important;
+}

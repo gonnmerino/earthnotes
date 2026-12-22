@@ -32,9 +32,9 @@ const saveSidebarPref = (open) => {
   }
 }
 
-async function fetchOrder() {
+async function fetchLayout() {
   const res = await apiFetch("/notes/order")
-  return res.ok ? (await res.json()).ids : null
+  return res.ok ? res.json() : null
 }
 
 async function fetchNotes() {
@@ -55,7 +55,7 @@ export default function App() {
   // La app no se pinta hasta terminar la primera carga: así no aparece vacía y luego se rearma con las notas
   const [booted, setBooted] = useState(false);
   const [notes, setNotes] = useState([]);
-  const [order, setOrder] = useState([]);
+  const [layout, setLayout] = useState({ids: [], sizes: {}});
   const [noteToDelete, setNoteToDelete] = useState(null);
   const [noteToLeave, setNoteToLeave] = useState(null);
   const [requestSent, setRequestSent] = useState(false);
@@ -77,10 +77,10 @@ export default function App() {
   }, [])
 
   const loadNotes = useCallback(async () => {
-    const [fresh, ids] = await Promise.all([fetchNotes(), fetchOrder()])
+    const [fresh, saved] = await Promise.all([fetchNotes(), fetchLayout()])
     if (!fresh) return
     setNotes(fresh)
-    if (ids) setOrder(ids)
+    if (saved) setLayout({ids: saved.ids ?? [], sizes: saved.sizes ?? {}})
     setNotesLoaded(true)
   }, [])
 
@@ -220,9 +220,9 @@ export default function App() {
     setNotes((prev) => prev.map((note) => note.id === updated.id ? updated : note));
   }, [])
 
-  const saveOrder = useCallback((ids) => {
-    setOrder(ids)
-    apiFetch("/notes/order", {method: "PUT", body: JSON.stringify({ids})})
+  const saveLayout = useCallback((next) => {
+    setLayout(next)
+    apiFetch("/notes/order", {method: "PUT", body: JSON.stringify(next)})
   }, [])
 
   const closeSidebarOnMobile = () => {
@@ -328,7 +328,7 @@ export default function App() {
         ) : calendarOpen ? (
           <Calendar sidebarOpen={sidebarOpen} onOpenSidebar={openSidebar}/>
         ) : (
-          <Home onComposing={setComposing} sidebarOpen={sidebarOpen} onOpenSidebar={openSidebar} notes={notes} order={order} onOrderChange={saveOrder} togglePinned={togglePinned} onDelete={setNoteToDelete} onLeave={setNoteToLeave} result={chatResult} onResult={setChatResult} onNotesChanged={loadNotes} onOpenNote={handleActiveNote} onOpenCalendar={openCalendar}/>
+          <Home onComposing={setComposing} sidebarOpen={sidebarOpen} onOpenSidebar={openSidebar} notes={notes} layout={layout} onLayoutChange={saveLayout} togglePinned={togglePinned} onDelete={setNoteToDelete} onLeave={setNoteToLeave} result={chatResult} onResult={setChatResult} onNotesChanged={loadNotes} onOpenNote={handleActiveNote} onOpenCalendar={openCalendar}/>
         )}
         <Dock visible={!sidebarOpen && !composing} view={view} notes={notes} activeId={activeNote} onOpenSidebar={openSidebar} onHome={goHome} onCalendar={openCalendar} onAdmin={openAdmin} onSearch={openSearch} onNewNote={handleNewNote} onSelect={handleActiveNote} onRestore={restoreNote} togglePinned={togglePinned}/>
       </div>

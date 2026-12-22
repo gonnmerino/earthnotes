@@ -1,16 +1,9 @@
 import {useLayoutEffect, useRef, useState} from "react";
 import {createPortal} from "react-dom";
 import {useNoteDrag} from "./useNoteDrag.js";
-import {columnsFor, hashOf, layoutOf, rowSize, rowsFor} from "../../utils/noteLayout.js";
+import {useNoteResize} from "./useNoteResize.js";
+import {columnsFor, layoutOf, rowSize, unitRowsFor} from "../../utils/noteLayout.js";
 import NoteCard from "./NoteCard.jsx";
-
-// El tamaño pertenece al lugar de la grilla y no a la nota: así, al intercambiar dos notas solo esas dos cambian de sitio
-const SLOT_SIZES = ["medium", "long", "full", "medium", "long"];
-
-const slotLayout = (index, canWide) => {
-  const id = `slot-${index}`;
-  return layoutOf({id}, SLOT_SIZES[hashOf(id) % SLOT_SIZES.length], canWide);
-};
 
 const template = (columns) => `repeat(${columns}, minmax(0, 1fr))`;
 
@@ -29,7 +22,7 @@ function useHeightInRows(active) {
   useLayoutEffect(() => {
     const element = ref.current;
     if (!active || !element) return;
-    const update = () => setRows(rowsFor(element.offsetHeight));
+    const update = () => setRows(unitRowsFor(element.offsetHeight));
     update();
     const observer = new ResizeObserver(update);
     observer.observe(element);
@@ -39,12 +32,13 @@ function useHeightInRows(active) {
   return [ref, rows];
 }
 
-export default function NoteGrid({notes, onOpen, lead, onReorder, onMenu}) {
+export default function NoteGrid({notes, sizes, onOpen, lead, onReorder, onResize, onMenu}) {
   const columns = columnsFor(notes.length);
   const around = columns >= SIDES_FROM;
   const [leadRef, leadRows] = useHeightInRows(around);
   const gridRef = useRef(null);
-  const {drag, bind} = useNoteDrag({gridRef, notes, onReorder, onMenu});
+  const {drag, bind, snapshot} = useNoteDrag({gridRef, notes, sizes, onReorder, onMenu});
+  const {resize, start} = useNoteResize({columns, snapshot, onResize});
   const style = {
     "--columns-base": template(Math.min(columns, 2)),
     "--columns-md": template(Math.min(columns, 3)),
@@ -65,10 +59,14 @@ export default function NoteGrid({notes, onOpen, lead, onReorder, onMenu}) {
         </div>
       )}
       {notes.map((note, index) => {
-        const layout = slotLayout(index, columns > 1 && notes.length > 3);
+        const layout = layoutOf(sizes[note.id], columns);
         const state = drag?.note.id === note.id ? "dragging" : drag?.overId === note.id ? "target" : undefined;
-        return <NoteCard key={note.id} note={note} index={index} layout={layout} onOpen={onOpen} bind={bind(note, layout)} state={state}/>;
+        return <NoteCard key={note.id} note={note} index={index} layout={layout} onOpen={onOpen} bind={bind(note, layout)} onResizeStart={(event) => start(event, note, layout)} state={state}/>;
       })}
+      {resize && createPortal(
+        <div style={{position: "fixed", left: resize.left, top: resize.top, width: resize.width, height: resize.height, zIndex: 60}} className="pointer-events-none border-2 border-dashed border-ink/50 bg-ink/5 transition-[width,height] duration-150 [border-radius:var(--radius-ui)]"/>,
+        document.body,
+      )}
       {drag && createPortal(
         <div style={{position: "fixed", left: drag.x - drag.offsetX, top: drag.y - drag.offsetY, width: drag.width, zIndex: 60, rotate: "2deg", scale: "1.04"}} className="pointer-events-none shadow-lift [border-radius:var(--radius-ui)]">
           <NoteCard ghost note={drag.note} index={0} layout={drag.layout} onOpen={() => {}}/>

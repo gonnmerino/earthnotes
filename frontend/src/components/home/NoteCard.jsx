@@ -13,7 +13,7 @@ const STATES = {
 };
 
 // `ghost` es la copia que sigue al puntero mientras se arrastra: no abre la nota ni se anima
-export default function NoteCard({note, index, layout, onOpen, bind, state, ghost = false}) {
+export default function NoteCard({note, index, layout, onOpen, bind, onResizeStart, state, ghost = false}) {
   const {t} = useI18n();
   const cover = note.cover;
   const title = note.title || t("Sin título");
@@ -21,7 +21,7 @@ export default function NoteCard({note, index, layout, onOpen, bind, state, ghos
   const [delay] = useState(() => Math.min(index, 12) * 40);
   // Al terminar la entrada se quita la animación: si no, al reordenar React mueve el nodo en el DOM y el navegador la repite
   const settle = (event) => event.target === event.currentTarget && setRise(false);
-  const wrapper = {gridRow: `span ${layout.rows}`, gridColumn: layout.wide ? "span 2" : undefined};
+  const wrapper = {gridRow: `span ${layout.rows}`, gridColumn: layout.cols > 1 ? `span ${layout.cols}` : undefined};
   const cardStyle = {height: heightOf(layout.rows), animationDelay: ghost ? undefined : `${delay}ms`};
   const entry = rise && !ghost ? "animate-rise" : "";
   const open = (event) => onOpen(note, originOf(event));
@@ -40,8 +40,16 @@ export default function NoteCard({note, index, layout, onOpen, bind, state, ghos
   if (ghost) return <div style={{height: cardStyle.height}} className="pointer-events-none">{face}</div>;
 
   return (
-    <div style={wrapper} data-flip={note.id} {...bind}>
+    <div style={wrapper} data-flip={note.id} className="group/card relative" {...bind}>
       {face}
+      <span
+        aria-hidden="true"
+        onPointerDown={onResizeStart}
+        title={t("Cambiar tamaño")}
+        className="absolute bottom-1.5 right-1.5 z-10 flex size-7 cursor-nwse-resize touch-none items-center justify-center rounded-full text-ink-faint opacity-0 transition-opacity duration-200 hover:text-ink group-hover/card:opacity-100 [@media(hover:none)]:hidden"
+      >
+        <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M13 6 6 13M13 10l-3 3"/></svg>
+      </span>
     </div>
   );
 }

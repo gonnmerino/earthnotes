@@ -50,14 +50,16 @@ export class NotesService {
   async homeOrder(userId) {
     const user = await this.notesRepository.manager.findOne(UsersEntity, {
       where: { id: userId },
-      select: { id: true, home_order: true },
+      select: { id: true, home_order: true, home_sizes: true },
     });
-    return { ids: user?.home_order ?? [] };
+    return { ids: user?.home_order ?? [], sizes: user?.home_sizes ?? {} };
   }
 
-  async saveHomeOrder(userId, ids) {
-    await this.notesRepository.manager.update(UsersEntity, { id: userId }, { home_order: [...new Set(ids)] });
-    return { ids };
+  async saveHomeOrder(userId, ids, sizes) {
+    const changes = { home_order: [...new Set(ids)] };
+    if (sizes) changes.home_sizes = sizes;
+    await this.notesRepository.manager.update(UsersEntity, { id: userId }, changes);
+    return { ids, sizes };
   }
 
   async noteIdsFromUser(userId) {

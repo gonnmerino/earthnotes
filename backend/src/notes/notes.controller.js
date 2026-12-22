@@ -41,7 +41,7 @@ export class NotesController {
   @Put('order')
   @Bind(Req(), Body({ schema: homeOrderSchema }))
   async saveHomeOrder(req, body) {
-    return this.notesService.saveHomeOrder(req.user.id, body.ids);
+    return this.notesService.saveHomeOrder(req.user.id, body.ids, body.sizes);
   }
 
   @Post()

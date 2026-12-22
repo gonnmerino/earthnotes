@@ -12,7 +12,7 @@ const noteIdAt = (x, y) => document.elementFromPoint(x, y)?.closest("[data-note-
 
 // Arrastrar para ordenar las notas de Hoy y menú contextual (clic derecho).
 // Mientras se arrastra solo se marca el destino; el orden cambia al soltar, con animación.
-export function useNoteDrag({gridRef, notes, onReorder, onMenu}) {
+export function useNoteDrag({gridRef, notes, sizes, onReorder, onMenu}) {
   const [drag, setDrag] = useState(null);
   const session = useRef(null);
   const before = useRef(null);
@@ -42,11 +42,15 @@ export function useNoteDrag({gridRef, notes, onReorder, onMenu}) {
         {duration: MOVE_MS, easing: MOVE_EASING},
       );
     });
-  }, [notes, gridRef]);
+  }, [notes, sizes, gridRef]);
 
   const measure = () => new Map(
     [...gridRef.current.querySelectorAll("[data-flip]")].map((element) => [element.dataset.flip, element.getBoundingClientRect()]),
   );
+
+  const snapshot = () => {
+    before.current = measure();
+  };
 
   const finish = () => {
     const s = session.current;
@@ -142,7 +146,7 @@ export function useNoteDrag({gridRef, notes, onReorder, onMenu}) {
       }
       finish();
       if (overId) {
-        before.current = measure();
+        snapshot();
         latest.current.onReorder?.(s.note.id, overId);
       }
     };
@@ -175,5 +179,5 @@ export function useNoteDrag({gridRef, notes, onReorder, onMenu}) {
     onDragStart: (event) => event.preventDefault(),
   });
 
-  return {drag, bind};
+  return {drag, bind, snapshot};
 }
