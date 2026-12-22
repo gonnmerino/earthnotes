@@ -49,7 +49,10 @@ export default function Home({sidebarOpen, onOpenSidebar, notes, order, onOrderC
 
   const reorder = (movedId, targetId) => {
     const ids = sorted.map((note) => note.id);
-    ids.splice(ids.indexOf(targetId), 0, ids.splice(ids.indexOf(movedId), 1)[0]);
+    const from = ids.indexOf(movedId);
+    const to = ids.indexOf(targetId);
+    if (from < 0 || to < 0) return;
+    [ids[from], ids[to]] = [ids[to], ids[from]];
     onOrderChange(ids);
   };
 
