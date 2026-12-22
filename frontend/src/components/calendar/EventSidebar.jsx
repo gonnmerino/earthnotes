@@ -1,30 +1,31 @@
-import {useEffect, useRef} from "react";
+import {useEffect, useMemo, useRef} from "react";
 import {btnDanger, btnPrimary, btnSoft, dialogTitle, glass, input, modal, sectionLabel} from "../../utils/menuStyles.js";
 import Icon from "../../ui/Icon.jsx";
+import {useI18n} from "../../i18n/useI18n.js";
 
 const PERIODS = ["mañana", "tarde", "noche"];
 
-const longDate = new Intl.DateTimeFormat("es-AR", {weekday: "long", day: "numeric", month: "long", year: "numeric"});
+const PERIOD_PHRASES = {mañana: "Por la mañana", tarde: "Por la tarde", noche: "Por la noche"};
 const DAY_MS = 86400000;
 
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 const dayOf = (key) => new Date(`${key}T00:00:00`);
 
-const distanceOf = (key) => {
+const distanceOf = (key, t) => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const days = Math.round((dayOf(key) - today) / DAY_MS);
-  if (days === 0) return "Hoy";
-  if (days === 1) return "Mañana";
-  if (days === -1) return "Ayer";
-  return days > 0 ? `En ${days} días` : `Hace ${-days} días`;
+  if (days === 0) return t("Hoy");
+  if (days === 1) return t("Mañana");
+  if (days === -1) return t("Ayer");
+  return days > 0 ? t("En {days} días", {days}) : t("Hace {days} días", {days: -days});
 };
 
-const timeOf = (form) => {
-  if (form.time) return `${form.time} hs`;
-  if (form.period) return `Por la ${form.period}`;
-  return "Todo el día";
+const timeOf = (form, t) => {
+  if (form.time) return t("{time} hs", {time: form.time});
+  if (form.period) return t(PERIOD_PHRASES[form.period] ?? form.period);
+  return t("Todo el día");
 };
 
 function Detail({icon, children}) {
@@ -37,6 +38,8 @@ function Detail({icon, children}) {
 }
 
 export default function EventSidebar({form, mode, onChange, onSave, onEdit, onDelete, onCancel, saving, error, asModal = false, open = false}) {
+  const {t, locale} = useI18n();
+  const longDate = useMemo(() => new Intl.DateTimeFormat(locale, {weekday: "long", day: "numeric", month: "long", year: "numeric"}), [locale]);
   const dialogRef = useRef(null);
   const viewing = mode === "view";
   const editing = form.id !== null;
@@ -64,19 +67,19 @@ export default function EventSidebar({form, mode, onChange, onSave, onEdit, onDe
 
   const details = (
     <>
-      <p className={`${sectionLabel} mb-2`}>{distanceOf(form.date)}</p>
+      <p className={`${sectionLabel} mb-2`}>{distanceOf(form.date, t)}</p>
       <h2 className="mb-6 break-words text-3xl font-extrabold leading-9 tracking-tight text-ink">{form.title}</h2>
 
       <div className="mb-8 flex flex-col gap-3">
         <Detail icon="calendar">{capitalize(longDate.format(dayOf(form.date)))}</Detail>
-        <Detail icon="clock">{timeOf(form)}</Detail>
+        <Detail icon="clock">{timeOf(form, t)}</Detail>
       </div>
 
       <div className="flex flex-col gap-2">
-        <button type="button" onClick={onEdit} className={btnPrimary}>Editar</button>
+        <button type="button" onClick={onEdit} className={btnPrimary}>{t("Editar")}</button>
         <div className="flex gap-2">
-          <button type="button" onClick={onCancel} className={`${btnSoft} flex-1`}>Cerrar</button>
-          <button type="button" onClick={onDelete} className={`${btnDanger} flex-1`}>Eliminar</button>
+          <button type="button" onClick={onCancel} className={`${btnSoft} flex-1`}>{t("Cerrar")}</button>
+          <button type="button" onClick={onDelete} className={`${btnDanger} flex-1`}>{t("Eliminar")}</button>
         </div>
       </div>
     </>
@@ -84,31 +87,31 @@ export default function EventSidebar({form, mode, onChange, onSave, onEdit, onDe
 
   const content = viewing ? details : (
     <>
-      <p className={`${sectionLabel} mb-2`}>{editing ? "Editar" : "Nuevo"}</p>
+      <p className={`${sectionLabel} mb-2`}>{editing ? t("Editar") : t("Nuevo")}</p>
       <h2 className={`${dialogTitle} mb-6`}>
-        {editing ? "Evento" : "Agregar evento"}
+        {editing ? t("Evento") : t("Agregar evento")}
       </h2>
 
       <form key={form.id ?? "new"} onSubmit={submit} className="flex flex-col gap-6">
         <label className="flex flex-col gap-2">
-          <span className={sectionLabel}>Título</span>
+          <span className={sectionLabel}>{t("Título")}</span>
           <input
             autoFocus={editing}
             value={form.title}
             maxLength={200}
             onChange={(e) => onChange({title: e.target.value})}
-            placeholder="Ej: Mates con Ana"
+            placeholder={t("Ej: Mates con Ana")}
             className={input}
           />
         </label>
 
         <label className="flex flex-col gap-2">
-          <span className={sectionLabel}>Fecha</span>
+          <span className={sectionLabel}>{t("Fecha")}</span>
           <input type="date" value={form.date} onChange={(e) => onChange({date: e.target.value})} className={input}/>
         </label>
 
         <label className="flex flex-col gap-2">
-          <span className={sectionLabel}>Hora</span>
+          <span className={sectionLabel}>{t("Hora")}</span>
           <input
             type="time"
             value={form.time}
@@ -118,7 +121,7 @@ export default function EventSidebar({form, mode, onChange, onSave, onEdit, onDe
         </label>
 
         <div className="flex flex-col gap-2">
-          <span className={sectionLabel}>Momento del día</span>
+          <span className={sectionLabel}>{t("Momento del día")}</span>
           <div className="flex gap-1 rounded-ui bg-tint p-1">
             {PERIODS.map((period) => {
               const active = form.period === period && !form.time;
@@ -131,7 +134,7 @@ export default function EventSidebar({form, mode, onChange, onSave, onEdit, onDe
                   onClick={() => onChange({period: active ? "" : period})}
                   className={`h-11 flex-1 cursor-pointer rounded-ui text-sm font-bold capitalize transition-all duration-500 ease-expo active:scale-90 active:duration-100 disabled:cursor-default disabled:opacity-40 ${active ? "bg-surface text-ink shadow-soft" : "text-ink-soft hover:text-ink"}`}
                 >
-                  {period}
+                  {t(period)}
                 </button>
               );
             })}
@@ -142,16 +145,16 @@ export default function EventSidebar({form, mode, onChange, onSave, onEdit, onDe
 
         <div className="flex flex-col gap-2">
           <button type="submit" disabled={saving} className={btnPrimary}>
-            {saving ? "Guardando…" : editing ? "Guardar cambios" : "Agregar evento"}
+            {saving ? t("Guardando…") : editing ? t("Guardar cambios") : t("Agregar evento")}
           </button>
           {(editing || asModal) && (
             <div className="flex gap-2">
               <button type="button" onClick={onCancel} className={`${btnSoft} flex-1`}>
-                Cancelar
+                {t("Cancelar")}
               </button>
               {editing && (
                 <button type="button" onClick={onDelete} className={`${btnDanger} flex-1`}>
-                  Eliminar
+                  {t("Eliminar")}
                 </button>
               )}
             </div>
@@ -167,7 +170,7 @@ export default function EventSidebar({form, mode, onChange, onSave, onEdit, onDe
         ref={dialogRef}
         onCancel={handleCancel}
         onClick={handleBackdropClick}
-        aria-label="Evento"
+        aria-label={t("Evento")}
         className={modal}
       >
         <div className="max-h-[85dvh] overflow-y-auto p-6">{content}</div>
@@ -176,7 +179,7 @@ export default function EventSidebar({form, mode, onChange, onSave, onEdit, onDe
   }
 
   return (
-    <aside aria-label="Evento" style={{animationDelay: "200ms"}} className={`${glass} w-full animate-sheet rounded-ui p-6 xl:w-96 xl:shrink-0`}>
+    <aside aria-label={t("Evento")} style={{animationDelay: "200ms"}} className={`${glass} w-full animate-sheet rounded-ui p-6 xl:w-96 xl:shrink-0`}>
       {content}
     </aside>
   );

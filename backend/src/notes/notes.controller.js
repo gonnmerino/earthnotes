@@ -4,13 +4,13 @@ import {
   Controller, Delete,
   Dependencies,
   Get, HttpCode, Param, Patch,
-  Post,
+  Post, Put,
   Req,
   UseGuards,
 } from '@nestjs/common';
 import { AuthGuard } from '../auth/auth.guard';
 import { NotesService } from './notes.service';
-import { createNoteSchema, updateContentSchema, updateNoteSchema } from './notes.schemas';
+import { createNoteSchema, homeOrderSchema, updateContentSchema, updateNoteSchema } from './notes.schemas';
 
 @Controller('notes')
 @UseGuards(AuthGuard)
@@ -30,6 +30,18 @@ export class NotesController {
   @Bind(Req())
   async noteIdsFromUser(req) {
     return this.notesService.noteIdsFromUser(req.user.id);
+  }
+
+  @Get('order')
+  @Bind(Req())
+  async homeOrder(req) {
+    return this.notesService.homeOrder(req.user.id);
+  }
+
+  @Put('order')
+  @Bind(Req(), Body({ schema: homeOrderSchema }))
+  async saveHomeOrder(req, body) {
+    return this.notesService.saveHomeOrder(req.user.id, body.ids);
   }
 
   @Post()

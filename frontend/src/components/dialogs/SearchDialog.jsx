@@ -2,8 +2,10 @@ import {useEffect, useRef, useState} from "react";
 import {glass, navItem, navItemActive} from "../../utils/menuStyles.js";
 import Icon from "../../ui/Icon.jsx";
 import NoteThumb from "../shell/NoteThumb.jsx";
+import {useI18n} from "../../i18n/useI18n.js";
 
 export default function SearchDialog({notes, onSelect, onClose}) {
+  const {t} = useI18n();
   const dialogRef = useRef(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -39,7 +41,7 @@ export default function SearchDialog({notes, onSelect, onClose}) {
       ref={dialogRef}
       onCancel={handleCancel}
       onClick={handleBackdropClick}
-      aria-label="Buscar notas"
+      aria-label={t("Buscar notas")}
       className={`${glass} mx-auto mt-[8vh] mb-auto w-[calc(100%-1.5rem)] max-w-xl rounded-ui p-2 text-ink backdrop:bg-ink/30 backdrop:backdrop-blur-sm open:animate-sheet sm:mt-[15vh]`}
     >
       <div className="flex items-center gap-3 px-4 text-ink-faint">
@@ -52,8 +54,8 @@ export default function SearchDialog({notes, onSelect, onClose}) {
             setActive(0);
           }}
           onKeyDown={handleKeyDown}
-          placeholder="Buscar en tus notas"
-          aria-label="Buscar en tus notas"
+          placeholder={t("Buscar en tus notas")}
+          aria-label={t("Buscar en tus notas")}
           className="h-16 w-full bg-transparent text-xl font-semibold text-ink outline-none placeholder:text-ink-faint"
         />
       </div>
@@ -69,13 +71,13 @@ export default function SearchDialog({notes, onSelect, onClose}) {
                 className={`${navItem} w-full ${index === active ? navItemActive : ""}`}
               >
                 <NoteThumb note={note}/>
-                <span className="truncate">{note.title || "Sin título"}</span>
+                <span className="truncate">{note.title || t("Sin título")}</span>
               </button>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="border-t border-line px-4 py-6 text-center text-sm text-ink-faint">No hay notas que coincidan</p>
+        <p className="border-t border-line px-4 py-6 text-center text-sm text-ink-faint">{t("No hay notas que coincidan")}</p>
       )}
     </dialog>
   );

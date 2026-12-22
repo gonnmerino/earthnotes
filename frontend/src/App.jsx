@@ -8,10 +8,34 @@ import ConfirmDialog from "./components/dialogs/ConfirmDialog.jsx";
 import Dock from "./components/shell/Dock.jsx";
 import SearchDialog from "./components/dialogs/SearchDialog.jsx";
 import {useMatch, useNavigate} from "react-router";
+import {useI18n} from "./i18n/useI18n.js";
 
 const SYNC_INTERVAL_MS = 10000
 
 const isDesktop = () => window.matchMedia("(min-width: 1024px)").matches
+
+// Preferencia de escritorio: barra lateral ("open", por defecto) o dock ("closed"). En móvil siempre es el dock.
+const SIDEBAR_KEY = "sidebar-pref"
+const readSidebarPref = () => {
+  try {
+    return localStorage.getItem(SIDEBAR_KEY) !== "closed"
+  } catch {
+    return true
+  }
+}
+const saveSidebarPref = (open) => {
+  if (!isDesktop()) return
+  try {
+    localStorage.setItem(SIDEBAR_KEY, open ? "open" : "closed")
+  } catch {
+    // Sin almacenamiento disponible: la preferencia solo dura la sesión
+  }
+}
+
+async function fetchOrder() {
+  const res = await apiFetch("/notes/order")
+  return res.ok ? (await res.json()).ids : null
+}
 
 async function fetchNotes() {
   const res = await apiFetch("/notes")
@@ -21,6 +45,7 @@ async function fetchNotes() {
 }
 
 export default function App() {
+  const {t} = useI18n();
   const navigate = useNavigate();
   const noteMatch = useMatch("/n/:id");
   const calendarMatch = useMatch("/calendar");
@@ -30,12 +55,13 @@ export default function App() {
   // La app no se pinta hasta terminar la primera carga: así no aparece vacía y luego se rearma con las notas
   const [booted, setBooted] = useState(false);
   const [notes, setNotes] = useState([]);
+  const [order, setOrder] = useState([]);
   const [noteToDelete, setNoteToDelete] = useState(null);
   const [noteToLeave, setNoteToLeave] = useState(null);
   const [requestSent, setRequestSent] = useState(false);
   const [shareInfo, setShareInfo] = useState(null);
   const [chatResult, setChatResult] = useState(null);
-  const [sidebarOpen, setSidebarOpen] = useState(isDesktop);
+  const [sidebarOpen, setSidebarOpen] = useState(() => isDesktop() && readSidebarPref());
   const [searchOpen, setSearchOpen] = useState(false);
   const [composing, setComposing] = useState(false);
   const [focusNoteId, setFocusNoteId] = useState(null);
@@ -51,9 +77,10 @@ export default function App() {
   }, [])
 
   const loadNotes = useCallback(async () => {
-    const fresh = await fetchNotes()
+    const [fresh, ids] = await Promise.all([fetchNotes(), fetchOrder()])
     if (!fresh) return
     setNotes(fresh)
+    if (ids) setOrder(ids)
     setNotesLoaded(true)
   }, [])
 
@@ -193,6 +220,11 @@ export default function App() {
     setNotes((prev) => prev.map((note) => note.id === updated.id ? updated : note));
   }, [])
 
+  const saveOrder = useCallback((ids) => {
+    setOrder(ids)
+    apiFetch("/notes/order", {method: "PUT", body: JSON.stringify({ids})})
+  }, [])
+
   const closeSidebarOnMobile = () => {
     if (!isDesktop()) setSidebarOpen(false)
   }
@@ -234,7 +266,7 @@ export default function App() {
   const handleNewNote = async () => {
     const res = await apiFetch("/notes", {
       method: "POST",
-      body: JSON.stringify({title: "", content: "Nueva nota"})
+      body: JSON.stringify({title: "", content: t("Nueva nota")})
     })
     if (!res.ok) return
 
@@ -279,45 +311,49 @@ export default function App() {
   const view = currentNote ? "note" : calendarOpen ? "calendar" : "home";
   const goHome = () => handleActiveNote(undefined);
   const openSearch = () => setSearchOpen(true);
-  const openSidebar = () => setSidebarOpen(true);
+  const changeSidebar = (open) => {
+    setSidebarOpen(open)
+    saveSidebarPref(open)
+  }
+  const openSidebar = () => changeSidebar(true);
 
   if (!booted) return null
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-paper text-left text-ink print:block print:h-auto print:overflow-visible">
-      <Sidebar open={sidebarOpen} view={view} notes={notes} activeId={activeNote} onClose={() => setSidebarOpen(false)} onSearch={openSearch} onSelect={handleActiveNote} onHome={goHome} onCalendar={openCalendar} onAdmin={openAdmin} onNewNote={handleNewNote} togglePinned={togglePinned} onRestore={restoreNote}/>
+      <Sidebar open={sidebarOpen} view={view} notes={notes} activeId={activeNote} onClose={() => changeSidebar(false)} onSearch={openSearch} onSelect={handleActiveNote} onHome={goHome} onCalendar={openCalendar} onAdmin={openAdmin} onNewNote={handleNewNote} togglePinned={togglePinned} onRestore={restoreNote}/>
       <div className="relative flex min-w-0 flex-1 flex-col print:block">
         {currentNote ? (
           <NoteView currentNote={currentNote} focusEditor={focusNoteId === currentNote.id} sidebarOpen={sidebarOpen} onOpenSidebar={openSidebar} onDelete={() => setNoteToDelete(currentNote)} onLeave={setNoteToLeave} onShare={shareNote} shareInfo={shareInfo} onCloseShare={() => setShareInfo(null)} onMembersChanged={syncNotes} changeName={changeName} changeContent={changeContent} changeDescription={changeDescription} changeCover={changeCover} saveTitle={saveTitle} saveStatus={saveStatus}/>
         ) : calendarOpen ? (
           <Calendar sidebarOpen={sidebarOpen} onOpenSidebar={openSidebar}/>
         ) : (
-          <Home onComposing={setComposing} sidebarOpen={sidebarOpen} onOpenSidebar={openSidebar} notes={notes} result={chatResult} onResult={setChatResult} onNotesChanged={loadNotes} onOpenNote={handleActiveNote} onOpenCalendar={openCalendar}/>
+          <Home onComposing={setComposing} sidebarOpen={sidebarOpen} onOpenSidebar={openSidebar} notes={notes} order={order} onOrderChange={saveOrder} togglePinned={togglePinned} onDelete={setNoteToDelete} onLeave={setNoteToLeave} result={chatResult} onResult={setChatResult} onNotesChanged={loadNotes} onOpenNote={handleActiveNote} onOpenCalendar={openCalendar}/>
         )}
         <Dock visible={!sidebarOpen && !composing} view={view} notes={notes} activeId={activeNote} onOpenSidebar={openSidebar} onHome={goHome} onCalendar={openCalendar} onAdmin={openAdmin} onSearch={openSearch} onNewNote={handleNewNote} onSelect={handleActiveNote} onRestore={restoreNote} togglePinned={togglePinned}/>
       </div>
       {searchOpen && <SearchDialog notes={notes} onSelect={(id) => handleActiveNote(id, true)} onClose={() => setSearchOpen(false)}/>}
       <ConfirmDialog
         open={noteToDelete !== null}
-        title="¿Eliminar nota?"
-        message={`"${noteToDelete?.title || "Sin título"}" se enviará a la papelera.`}
-        confirmLabel="Eliminar"
+        title={t("¿Eliminar nota?")}
+        message={t("\"{title}\" se enviará a la papelera.", {title: noteToDelete?.title || t("Sin título")})}
+        confirmLabel={t("Eliminar")}
         onConfirm={confirmDelete}
         onCancel={() => setNoteToDelete(null)}
       />
       <ConfirmDialog
         open={noteToLeave !== null}
-        title="¿Salir de la nota?"
-        message={`Dejarás de ver "${noteToLeave?.title || "Sin título"}". El dueño puede volver a invitarte.`}
-        confirmLabel="Salir"
+        title={t("¿Salir de la nota?")}
+        message={t("Dejarás de ver \"{title}\". El dueño puede volver a invitarte.", {title: noteToLeave?.title || t("Sin título")})}
+        confirmLabel={t("Salir")}
         onConfirm={leaveNote}
         onCancel={() => setNoteToLeave(null)}
       />
       <ConfirmDialog
         open={requestSent}
-        title="Solicitud enviada"
-        message="El dueño te quitó el acceso a esta nota. Le mandamos una solicitud: cuando la acepte, la nota va a aparecer en tu lista."
-        confirmLabel="Entendido"
+        title={t("Solicitud enviada")}
+        message={t("El dueño te quitó el acceso a esta nota. Le mandamos una solicitud: cuando la acepte, la nota va a aparecer en tu lista.")}
+        confirmLabel={t("Entendido")}
         cancelLabel={null}
         onConfirm={() => setRequestSent(false)}
         onCancel={() => setRequestSent(false)}

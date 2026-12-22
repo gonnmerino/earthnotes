@@ -1,6 +1,7 @@
 import { ConflictException, Dependencies, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { NotesEntity } from './notes.entity';
+import { UsersEntity } from '../users/users.entity';
 import { NoteMemberEntity } from '../sharing/note-member.entity';
 import { NoteVersionEntity } from './note-version.entity';
 import { CollabService } from '../collab/collab.service';
@@ -44,6 +45,19 @@ export class NotesService {
       userId,
     );
     return notes.map((note) => ({ ...note, collaborators: collaborators.get(note.id) ?? [] }));
+  }
+
+  async homeOrder(userId) {
+    const user = await this.notesRepository.manager.findOne(UsersEntity, {
+      where: { id: userId },
+      select: { id: true, home_order: true },
+    });
+    return { ids: user?.home_order ?? [] };
+  }
+
+  async saveHomeOrder(userId, ids) {
+    await this.notesRepository.manager.update(UsersEntity, { id: userId }, { home_order: [...new Set(ids)] });
+    return { ids };
   }
 
   async noteIdsFromUser(userId) {

@@ -8,8 +8,10 @@ import {isTransitioning} from "../../utils/viewTransition.js";
 import ShareMenu from "./ShareMenu.jsx";
 import TopBar from "../shell/TopBar.jsx";
 import CoverPicker from "./CoverPicker.jsx";
+import {useI18n} from "../../i18n/useI18n.js";
 
 function NoteEditor({note, changeName, changeContent, changeDescription, changeCover, saveTitle, onPersistedChange, focusEditor}) {
+  const {t} = useI18n();
   const [ydoc] = useState(() => new Y.Doc());
   const titleText = ydoc.getText("title");
   const [title, setTitle] = useState(note.title);
@@ -50,7 +52,7 @@ function NoteEditor({note, changeName, changeContent, changeDescription, changeC
               <textarea
                 rows={1}
                 className={`${pageTitle} block w-full resize-none overflow-hidden border-none bg-transparent outline-none field-sizing-content placeholder:text-ink-faint disabled:bg-transparent`}
-                placeholder="Sin título"
+                placeholder={t("Sin título")}
                 value={title}
                 disabled={readOnly || status === "syncing"}
                 onChange={(e) => handleTitle(e.target.value.replaceAll(String.fromCharCode(10), " "))}
@@ -59,7 +61,7 @@ function NoteEditor({note, changeName, changeContent, changeDescription, changeC
             </h1>
             <input
               className={`w-full border-none bg-transparent text-base font-semibold text-ink-faint outline-none placeholder:text-ink-faint disabled:bg-transparent`}
-              placeholder="Describí para qué sirve esta nota"
+              placeholder={t("Describí para qué sirve esta nota")}
               value={note.description ?? ""}
               disabled={!isOwner}
               onChange={(e) => changeDescription(note.id, e.target.value)}
@@ -91,6 +93,7 @@ const SAVE_LABELS = {
 const iconOnly = "max-sm:w-11 max-sm:px-0";
 
 export default function NoteView({sidebarOpen, onOpenSidebar, currentNote, focusEditor, changeName, changeContent, changeDescription, changeCover, saveTitle, saveStatus, onDelete, onLeave, onShare, shareInfo, onCloseShare, onMembersChanged}) {
+  const {t} = useI18n();
   const isOwner = !currentNote.shared_role;
   const [persisted, setPersisted] = useState(true);
   const [collabOpen, setCollabOpen] = useState(false);
@@ -120,7 +123,7 @@ export default function NoteView({sidebarOpen, onOpenSidebar, currentNote, focus
     closeMenus();
     await Promise.all([...document.images].map((image) => image.decode().catch(() => {})));
     const previousTitle = document.title;
-    document.title = currentNote.title || "Nota";
+    document.title = currentNote.title || t("Nota");
     try {
       window.print();
     } finally {
@@ -133,32 +136,32 @@ export default function NoteView({sidebarOpen, onOpenSidebar, currentNote, focus
       <TopBar sidebarOpen={sidebarOpen} onOpenSidebar={onOpenSidebar}>
         <p className="pointer-events-none ml-auto flex items-center gap-1 text-xs font-semibold text-ink-faint max-lg:hidden min-[1680px]:hidden">
           <Icon name={saveLabel.icon} size={16}/>
-          {saveLabel.text}
+          {t(saveLabel.text)}
         </p>
         <p className={`pointer-events-none absolute inset-0 hidden items-center justify-center gap-1 text-xs font-semibold text-ink-faint transition-[padding] duration-800 ease-expo min-[1680px]:flex ${sidebarOpen ? "pr-72" : ""}`}>
           <Icon name={saveLabel.icon} size={16}/>
-          {saveLabel.text}
+          {t(saveLabel.text)}
         </p>
 
         <div className="ml-auto flex items-center gap-2">
-          <button type="button" aria-label="Descargar PDF" onClick={exportPdf} className={`${btnSoft} ${iconOnly}`}>
+          <button type="button" aria-label={t("Descargar PDF")} onClick={exportPdf} className={`${btnSoft} ${iconOnly}`}>
             <Icon name="download"/><span className="max-sm:hidden">PDF</span>
           </button>
           {!isOwner && (
-            <button type="button" aria-label="Salir de la nota" onClick={() => onLeave(currentNote)} className={`${btnSoft} ${iconOnly}`}>
-              <Icon name="logout"/><span className="max-sm:hidden">Salir</span>
+            <button type="button" aria-label={t("Salir de la nota")} onClick={() => onLeave(currentNote)} className={`${btnSoft} ${iconOnly}`}>
+              <Icon name="logout"/><span className="max-sm:hidden">{t("Salir")}</span>
             </button>
           )}
           {isOwner && (
             <>
-            <button type="button" aria-label="Eliminar" onClick={() => onDelete(currentNote.id)} className={`${btnSoft} ${iconOnly}`}>
-              <Icon name="trash"/><span className="max-sm:hidden">Eliminar</span>
+            <button type="button" aria-label={t("Eliminar")} onClick={() => onDelete(currentNote.id)} className={`${btnSoft} ${iconOnly}`}>
+              <Icon name="trash"/><span className="max-sm:hidden">{t("Eliminar")}</span>
             </button>
-            <button type="button" aria-label="Compartir" onClick={share} className={`${btnSoft} ${iconOnly}`}>
-              <Icon name="share"/><span className="max-sm:hidden">Compartir</span>
+            <button type="button" aria-label={t("Compartir")} onClick={share} className={`${btnSoft} ${iconOnly}`}>
+              <Icon name="share"/><span className="max-sm:hidden">{t("Compartir")}</span>
             </button>
-            <button type="button" aria-label="Colaborar" aria-expanded={collabOpen} onClick={toggleCollab} className={`${btnPrimary} ${iconOnly}`}>
-              <Icon name="userPlus"/><span className="max-sm:hidden">Colaborar</span>
+            <button type="button" aria-label={t("Colaborar")} aria-expanded={collabOpen} onClick={toggleCollab} className={`${btnPrimary} ${iconOnly}`}>
+              <Icon name="userPlus"/><span className="max-sm:hidden">{t("Colaborar")}</span>
             </button>
             </>
           )}

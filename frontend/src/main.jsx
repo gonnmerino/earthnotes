@@ -7,6 +7,7 @@ import {AuthProvider} from './auth/AuthContext.jsx'
 import AuthGate from './components/auth/AuthGate.jsx'
 import PublicNote from './pages/PublicNote.jsx'
 import {BrowserRouter, Route, Routes} from "react-router";
+import I18nProvider from "./i18n/I18nProvider.jsx";
 
 // Facebook agrega "#_=_" a la URL al volver del login OAuth
 if (window.location.hash === '#_=_') {
@@ -15,6 +16,7 @@ if (window.location.hash === '#_=_') {
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
+    <I18nProvider>
     <BrowserRouter useTransitions={false}>
       <Routes>
         <Route path="/view/*" element={<PublicNote/>}/>
@@ -30,5 +32,6 @@ createRoot(document.getElementById('root')).render(
         }/>
       </Routes>
     </BrowserRouter>
+    </I18nProvider>
   </StrictMode>,
 )

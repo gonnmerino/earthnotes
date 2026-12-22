@@ -33,5 +33,11 @@ export const UsersEntity = new EntitySchema({
       type: 'timestamptz',
       nullable: true,
     },
+    // Orden que el usuario eligió en la pantalla Hoy (ids de notas)
+    home_order: {
+      type: 'jsonb',
+      nullable: true,
+      select: false,
+    },
   },
 });

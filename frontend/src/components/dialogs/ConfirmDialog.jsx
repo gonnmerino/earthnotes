@@ -1,16 +1,18 @@
 import {useEffect, useRef} from "react";
 import {btnDanger, btnPrimary, btnSoft, dialogTitle, modal, sectionLabel} from "../../utils/menuStyles.js";
+import {useI18n} from "../../i18n/useI18n.js";
 
 export default function ConfirmDialog({
   open,
   title,
   message,
-  confirmLabel = "Confirmar",
-  cancelLabel = "Cancelar",
+  confirmLabel,
+  cancelLabel,
   danger = false,
   onConfirm,
   onCancel,
 }) {
+  const {t} = useI18n();
   const dialogRef = useRef(null);
 
   useEffect(() => {
@@ -38,7 +40,7 @@ export default function ConfirmDialog({
       className={modal}
     >
       <div className="p-6">
-        <p className={`${sectionLabel} mb-3`}>Confirmación</p>
+        <p className={`${sectionLabel} mb-3`}>{t("Confirmación")}</p>
         <h2 id="confirm-title" className={`${dialogTitle} mb-2`}>
           {title}
         </h2>
@@ -47,13 +49,13 @@ export default function ConfirmDialog({
         </p>
 
         <div className="mt-6 flex justify-end gap-2">
-          {cancelLabel && (
+          {cancelLabel !== null && (
             <button type="button" onClick={onCancel} className={btnSoft}>
-              {cancelLabel}
+              {cancelLabel ?? t("Cancelar")}
             </button>
           )}
           <button type="button" onClick={onConfirm} className={danger ? `${btnDanger} bg-red-600/10` : btnPrimary}>
-            {confirmLabel}
+            {confirmLabel ?? t("Confirmar")}
           </button>
         </div>
       </div>

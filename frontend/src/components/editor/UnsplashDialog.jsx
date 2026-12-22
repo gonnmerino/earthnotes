@@ -2,10 +2,12 @@ import {useEffect, useRef, useState} from "react";
 import {searchUnsplash} from "../../utils/images.js";
 import {btnSoft, glass} from "../../utils/menuStyles.js";
 import Icon from "../../ui/Icon.jsx";
+import {useI18n} from "../../i18n/useI18n.js";
 
 const SEARCH_DELAY_MS = 400;
 
 export default function UnsplashDialog({onPick, onClose}) {
+  const {t} = useI18n();
   const dialogRef = useRef(null);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -71,7 +73,7 @@ export default function UnsplashDialog({onPick, onClose}) {
       ref={dialogRef}
       onCancel={handleCancel}
       onClick={handleBackdropClick}
-      aria-label="Buscar fotos en Unsplash"
+      aria-label={t("Buscar fotos en Unsplash")}
       className={`${glass} mx-auto mt-[6vh] mb-auto w-[calc(100%-1.5rem)] max-w-2xl rounded-ui p-2 text-ink backdrop:bg-ink/30 backdrop:backdrop-blur-sm open:animate-sheet sm:mt-[10vh]`}
     >
       <div className="flex items-center gap-3 px-4 text-ink-faint">
@@ -83,8 +85,8 @@ export default function UnsplashDialog({onPick, onClose}) {
             setQuery(event.target.value);
             setPage(1);
           }}
-          placeholder="Buscar fotos en Unsplash"
-          aria-label="Buscar fotos en Unsplash"
+          placeholder={t("Buscar fotos en Unsplash")}
+          aria-label={t("Buscar fotos en Unsplash")}
           className="h-16 w-full bg-transparent text-xl font-semibold text-ink outline-none placeholder:text-ink-faint"
         />
       </div>
@@ -98,7 +100,7 @@ export default function UnsplashDialog({onPick, onClose}) {
                   type="button"
                   onClick={() => pick(photo)}
                   disabled={Boolean(picking)}
-                  aria-label={photo.alt || `Foto de ${photo.author}`}
+                  aria-label={photo.alt || t("Foto de {author}", {author: photo.author})}
                   style={{backgroundColor: photo.color}}
                   className={`group relative block aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-ui transition-all duration-500 ease-expo hover:scale-[1.02] active:scale-95 active:duration-100 disabled:cursor-default ${picking === photo.id ? "animate-pulse" : ""} ${picking && picking !== photo.id ? "opacity-40" : ""}`}
                 >
@@ -110,18 +112,18 @@ export default function UnsplashDialog({onPick, onClose}) {
           </ul>
         )}
 
-        {!term && <p className="px-4 py-8 text-center text-sm text-ink-faint">Escribí algo para buscar fotos</p>}
-        {term && !loading && !error && shown.length === 0 && <p className="px-4 py-8 text-center text-sm text-ink-faint">No hay fotos para esa búsqueda</p>}
-        {loading && <p className="px-4 py-6 text-center text-sm font-semibold text-ink-faint">Buscando…</p>}
+        {!term && <p className="px-4 py-8 text-center text-sm text-ink-faint">{t("Escribí algo para buscar fotos")}</p>}
+        {term && !loading && !error && shown.length === 0 && <p className="px-4 py-8 text-center text-sm text-ink-faint">{t("No hay fotos para esa búsqueda")}</p>}
+        {loading && <p className="px-4 py-6 text-center text-sm font-semibold text-ink-faint">{t("Buscando…")}</p>}
         {error && <p role="alert" className="px-4 py-4 text-center text-sm font-semibold text-red-600">{error}</p>}
 
         {hasMore && !loading && (
-          <button type="button" onClick={() => setPage(page + 1)} className={`${btnSoft} mx-auto mt-3 flex`}>Ver más</button>
+          <button type="button" onClick={() => setPage(page + 1)} className={`${btnSoft} mx-auto mt-3 flex`}>{t("Ver más")}</button>
         )}
       </div>
 
       <p className="border-t border-line px-4 pt-3 pb-2 text-center text-xs text-ink-faint">
-        Fotos de <a href="https://unsplash.com/?utm_source=my-editor&utm_medium=referral" target="_blank" rel="noreferrer" className="cursor-pointer font-bold underline">Unsplash</a>
+        {t("Fotos de")} <a href="https://unsplash.com/?utm_source=my-editor&utm_medium=referral" target="_blank" rel="noreferrer" className="cursor-pointer font-bold underline">Unsplash</a>
       </p>
     </dialog>
   );

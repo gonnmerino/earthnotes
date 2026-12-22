@@ -4,12 +4,14 @@ import {IMAGE_ACCEPT, importUnsplash, thumbSrc, uploadImage} from "../../utils/i
 import {menuItemCompact, menuSurface, menuTitle} from "../../utils/menuStyles.js";
 import Icon from "../../ui/Icon.jsx";
 import UnsplashDialog from "./UnsplashDialog.jsx";
+import {useI18n} from "../../i18n/useI18n.js";
 
 const box = "relative grid shrink-0 place-items-center overflow-hidden rounded-ui transition-[width,height]";
 const boxEmpty = "size-16";
 const boxCover = "size-24 sm:size-40";
 
 export default function CoverPicker({note, isOwner, onChange}) {
+  const {t} = useI18n();
   const inputRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [unsplashOpen, setUnsplashOpen] = useState(false);
@@ -34,7 +36,7 @@ export default function CoverPicker({note, isOwner, onChange}) {
       method: "PUT",
       body: JSON.stringify({image_id: image.id}),
     });
-    if (!res.ok) throw new Error("No se pudo guardar la portada");
+    if (!res.ok) throw new Error(t("No se pudo guardar la portada"));
     onChange(note.id, await res.json());
   };
 
@@ -73,8 +75,8 @@ export default function CoverPicker({note, isOwner, onChange}) {
       <input ref={inputRef} type="file" accept={IMAGE_ACCEPT} onChange={handleFile} className="hidden"/>
       <button
         type="button"
-        aria-label={cover ? "Cambiar portada" : "Agregar portada"}
-        title={error || (cover ? "Cambiar portada" : "Agregar portada")}
+        aria-label={cover ? t("Cambiar portada") : t("Agregar portada")}
+        title={error || (cover ? t("Cambiar portada") : t("Agregar portada"))}
         disabled={busy}
         onClick={handleClick}
         className={`${box} ${cover ? boxCover : boxEmpty} ${isOwner ? "cursor-pointer" : "cursor-default"} transition-all duration-500 ease-expo ${cover ? "bg-tint" : "bg-tint text-ink-faint hover:bg-line hover:text-ink"} ${isOwner ? "active:scale-95 active:duration-100" : ""} ${busy ? "animate-pulse" : ""}`}
@@ -88,16 +90,16 @@ export default function CoverPicker({note, isOwner, onChange}) {
           <div className={`${menuSurface} absolute left-0 top-full z-20 mt-2 flex w-52 flex-col`}>
             <button type="button" onClick={pickFile} className={menuItemCompact}>
               <Icon name="image" size={16}/>
-              <span className={menuTitle}>{cover ? "Cambiar" : "Subir imagen"}</span>
+              <span className={menuTitle}>{cover ? t("Cambiar") : t("Subir imagen")}</span>
             </button>
             <button type="button" onClick={pickUnsplash} className={menuItemCompact}>
               <Icon name="search" size={16}/>
-              <span className={menuTitle}>Buscar en Unsplash</span>
+              <span className={menuTitle}>{t("Buscar en Unsplash")}</span>
             </button>
             {cover && (
               <button type="button" onClick={remove} className={menuItemCompact}>
                 <Icon name="trash" size={16}/>
-                <span className={menuTitle}>Quitar</span>
+                <span className={menuTitle}>{t("Quitar")}</span>
               </button>
             )}
           </div>

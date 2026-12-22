@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState} from "react";
+import {useCallback, useEffect, useMemo, useState} from "react";
 import {useAuth} from "../../auth/AuthContext.jsx";
 import {centerHome, pageTitle} from "../../utils/menuStyles.js";
 import {isTransitioning, withTransition} from "../../utils/viewTransition.js";
@@ -7,28 +7,51 @@ import {gridWidth} from "../../utils/noteLayout.js";
 import ChangeIsland from "./ChangeIsland.jsx";
 import Composer from "./Composer.jsx";
 import NoteGrid from "./NoteGrid.jsx";
+import NoteContextMenu from "./NoteContextMenu.jsx";
 import TopBar from "../shell/TopBar.jsx";
+import {useI18n} from "../../i18n/useI18n.js";
 
-const today = () => {
-  const text = new Intl.DateTimeFormat("es-AR", {weekday: "long", day: "numeric", month: "long"}).format(new Date());
+const today = (locale) => {
+  const text = new Intl.DateTimeFormat(locale, {weekday: "long", day: "numeric", month: "long"}).format(new Date());
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
-const moment = () => {
+const moment = (t) => {
   const hour = new Date().getHours();
-  if (hour >= 5 && hour < 12) return {greeting: "Buenos días", question: "¿Cómo arranca tu día?"};
-  if (hour >= 12 && hour < 20) return {greeting: "Buenas tardes", question: "¿Cómo va tu día?"};
-  return {greeting: "Buenas noches", question: "¿Cómo te fue hoy?"};
+  if (hour >= 5 && hour < 12) return {greeting: t("Buenos días"), question: t("¿Cómo arranca tu día?")};
+  if (hour >= 12 && hour < 20) return {greeting: t("Buenas tardes"), question: t("¿Cómo va tu día?")};
+  return {greeting: t("Buenas noches"), question: t("¿Cómo te fue hoy?")};
 };
 
 const updatedAt = (note) => Date.parse(note.updated_at) || 0;
 
-export default function Home({sidebarOpen, onOpenSidebar, notes, result, onResult, onNotesChanged, onOpenNote, onOpenCalendar, onComposing}) {
+// Primero las fijadas; dentro de cada grupo, el orden que eligió el usuario. Las notas nuevas (sin lugar guardado) van al principio.
+const arrange = (notes, order) => {
+  const rank = new Map(order.map((id, index) => [id, index]));
+  return [...notes].sort((a, b) => {
+    const pinned = Number(b.is_pinned) - Number(a.is_pinned);
+    if (pinned) return pinned;
+    const ra = rank.get(a.id);
+    const rb = rank.get(b.id);
+    if (ra === undefined && rb === undefined) return updatedAt(b) - updatedAt(a);
+    if (ra === undefined) return -1;
+    if (rb === undefined) return 1;
+    return ra - rb;
+  });
+};
+
+export default function Home({sidebarOpen, onOpenSidebar, notes, order, onOrderChange, togglePinned, onDelete, onLeave, result, onResult, onNotesChanged, onOpenNote, onOpenCalendar, onComposing}) {
   const {user} = useAuth();
-  const sorted = useMemo(
-    () => [...notes].sort((a, b) => Number(b.is_pinned) - Number(a.is_pinned) || updatedAt(b) - updatedAt(a)),
-    [notes],
-  );
+  const {t, locale} = useI18n();
+  const sorted = useMemo(() => arrange(notes, order), [notes, order]);
+  const [menu, setMenu] = useState(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
+
+  const reorder = (movedId, targetId) => {
+    const ids = sorted.map((note) => note.id);
+    ids.splice(ids.indexOf(targetId), 0, ids.splice(ids.indexOf(movedId), 1)[0]);
+    onOrderChange(ids);
+  };
 
   const keyboard = useKeyboardInset();
   const [composing, setComposing] = useState(false);
@@ -41,7 +64,7 @@ export default function Home({sidebarOpen, onOpenSidebar, notes, result, onResul
     onComposing(next);
   };
 
-  const {greeting, question} = moment();
+  const {greeting, question} = moment(t);
   const [rise] = useState(() => !isTransitioning());
   const entry = rise ? "animate-rise" : "";
   const openNote = (note, origin) => withTransition(() => onOpenNote(note.id), {origin});
@@ -49,8 +72,8 @@ export default function Home({sidebarOpen, onOpenSidebar, notes, result, onResul
   const lead = (
     <div className="mx-auto flex w-full max-w-[41.5rem] flex-col gap-8 sm:gap-12">
       <header className={`flex ${entry} flex-col items-center gap-2 text-center`}>
-        <p className="text-sm font-semibold text-ink-faint">{today()}</p>
-        <h1 className={`${pageTitle} !ml-0`}>{greeting}, {user.name.split(" ")[0]}</h1>
+        <p className="text-sm font-semibold text-ink-faint">{today(locale)}</p>
+        <h1 className={`${pageTitle} !ml-0`}>{t("{greeting}, {name}", {greeting, name: user.name.split(" ")[0]})}</h1>
         <p className="text-base text-ink-faint">{question}</p>
       </header>
 
@@ -69,9 +92,10 @@ export default function Home({sidebarOpen, onOpenSidebar, notes, result, onResul
       <TopBar sidebarOpen={sidebarOpen} onOpenSidebar={onOpenSidebar}/>
       <main className={`flex-1 overflow-y-auto ${centerHome(sidebarOpen)}`}>
         <div style={{"--grid-width": gridWidth(sorted.length)}} className="mx-auto flex w-full max-w-[calc(max(var(--grid-width),41.5rem)+3rem)] flex-col gap-8 px-6 pb-32 pt-4 max-lg:pb-60 sm:gap-12">
-          {sorted.length > 0 ? <NoteGrid notes={sorted} onOpen={openNote} lead={lead}/> : lead}
+          {sorted.length > 0 ? <NoteGrid notes={sorted} onOpen={openNote} lead={lead} onReorder={reorder} onMenu={setMenu}/> : lead}
         </div>
       </main>
+      <NoteContextMenu menu={menu} onClose={closeMenu} onPin={togglePinned} onDelete={onDelete} onLeave={onLeave}/>
     </>
   );
 }

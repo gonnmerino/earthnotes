@@ -20,7 +20,7 @@ App de notas estilo Notion para escribir, organizar y editar en colaboración en
 **Frontend** (`frontend/`)
 - React 19 + Vite 8
 - React Router 8
-- Tailwind CSS 4, con tema claro y oscuro
+- Tailwind CSS 4, con tema claro
 - Tiptap 3 (editor) con extensiones de tablas, tareas, resaltado y Markdown
 - Yjs y `@hocuspocus/provider` para la colaboración
 - `@tiptap/extension-collaboration-caret` para los cursores de los colaboradores

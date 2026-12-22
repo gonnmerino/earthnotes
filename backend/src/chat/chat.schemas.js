@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 export const chatRequestSchema = z.object({
   message: z.string().trim().min(1).max(2000),
+  language: z.enum(['es', 'en', 'it', 'ja']).optional(),
 });
 
 export const undoRequestSchema = z.object({

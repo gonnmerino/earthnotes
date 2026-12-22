@@ -1,8 +1,16 @@
 import Image from "@tiptap/extension-image";
-import {mergeAttributes} from "@tiptap/core";
 import {Plugin, PluginKey} from "@tiptap/pm/state";
 import {Decoration, DecorationSet} from "@tiptap/pm/view";
+import {translate} from "../i18n/i18n.js";
 import {IMAGE_ACCEPT, imageSrc, storedSrc, uploadImage} from "./images.js";
+
+const RESIZE = {
+  enabled: true,
+  directions: ["top-left", "top-right", "bottom-left", "bottom-right"],
+  minWidth: 80,
+  minHeight: 80,
+  alwaysPreserveAspectRatio: true,
+};
 
 const uploadKey = new PluginKey("imageUpload");
 const ERROR_VISIBLE_MS = 4000;
@@ -14,7 +22,7 @@ async function uploadAt(editor, noteId, file, pos) {
   const id = {};
   const element = document.createElement("div");
   element.className = "image-uploading";
-  element.textContent = "Subiendo imagen…";
+  element.textContent = translate("Subiendo imagen…");
   view.dispatch(view.state.tr.setMeta(uploadKey, {add: {id, pos, element}}));
 
   const findWidget = () => uploadKey.getState(view.state).find(undefined, undefined, (spec) => spec.id === id)[0];
@@ -44,7 +52,7 @@ async function uploadAt(editor, noteId, file, pos) {
 
 export const NoteImage = Image.extend({
   addOptions() {
-    return {...this.parent?.(), noteId: null, onUnsplash: null};
+    return {...this.parent?.(), noteId: null, onUnsplash: null, resize: RESIZE};
   },
 
   addAttributes() {
@@ -53,12 +61,10 @@ export const NoteImage = Image.extend({
       src: {
         default: null,
         parseHTML: (element) => storedSrc(element.getAttribute("src")),
+        // Tambien lo usa la vista redimensionable, por eso se resuelve aca y no en renderHTML del nodo
+        renderHTML: (attributes) => ({src: imageSrc(attributes.src)}),
       },
     };
-  },
-
-  renderHTML({HTMLAttributes}) {
-    return ["img", mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {src: imageSrc(HTMLAttributes.src)})];
   },
 
   addCommands() {

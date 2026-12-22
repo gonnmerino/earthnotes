@@ -62,7 +62,7 @@ export class ChatService {
     });
   }
 
-  async chat(userId, message) {
+  async chat(userId, message, language) {
     if (!this.provider.isConfigured()) {
       throw new ServiceUnavailableException({ error: 'El chat todavía no está configurado.' });
     }
@@ -76,7 +76,7 @@ export class ChatService {
     this.inFlight.add(userId);
     try {
       await this.usageService.consume(userId);
-      return await this.run(userId, message);
+      return await this.run(userId, message, language);
     } finally {
       this.inFlight.delete(userId);
     }
@@ -89,7 +89,7 @@ export class ChatService {
     return this.notesService.undoBatch(userId, note_id, batch_id);
   }
 
-  async run(userId, message) {
+  async run(userId, message, language) {
     const batchId = randomUUID();
     const changes = new Map();
     const onChange = (event) => {
@@ -116,7 +116,7 @@ export class ChatService {
 
     try {
       const { tools } = await client.listTools();
-      const system = buildSystemPrompt(client.getInstructions(), this.timeZone);
+      const system = buildSystemPrompt(client.getInstructions(), this.timeZone, language);
       const session = this.provider.createSession({ system, tools, message });
       const used = [];
 

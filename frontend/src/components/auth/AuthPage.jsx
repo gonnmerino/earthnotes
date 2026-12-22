@@ -3,6 +3,8 @@ import {useAuth} from "../../auth/AuthContext.jsx";
 import {btnPrimary, btnSoft, input, pageTitle, sectionLabel} from "../../utils/menuStyles.js";
 import Brand from "../../ui/Brand.jsx";
 import VerifyEmail from "./VerifyEmail.jsx";
+import LanguageSwitcher from "../../ui/LanguageSwitcher.jsx";
+import {useI18n} from "../../i18n/useI18n.js";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -16,6 +18,7 @@ const OAUTH_ERRORS = {
 
 export default function AuthPage() {
   const {login, register} = useAuth();
+  const {t} = useI18n();
   const [mode, setMode] = useState("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -68,6 +71,7 @@ export default function AuthPage() {
     <main className="flex min-h-dvh flex-col bg-paper">
       <header className="flex h-16 shrink-0 animate-rise items-center px-6">
         <Brand/>
+        <LanguageSwitcher/>
       </header>
 
       <div className="grid flex-1 place-items-center px-6 pb-16">
@@ -75,7 +79,7 @@ export default function AuthPage() {
           {pendingEmail ? (
             <VerifyEmail email={pendingEmail} onBack={() => setPendingEmail(null)}/>
           ) : (<>
-          <div role="tablist" aria-label="Acceso" style={{animationDelay: "80ms"}} className="mb-8 flex animate-rise gap-1 rounded-ui bg-tint p-1">
+          <div role="tablist" aria-label={t("Acceso")} style={{animationDelay: "80ms"}} className="mb-8 flex animate-rise gap-1 rounded-ui bg-tint p-1">
             {[["login", "Iniciar sesión"], ["register", "Crear cuenta"]].map(([value, label]) => (
               <button
                 key={value}
@@ -85,7 +89,7 @@ export default function AuthPage() {
                 onClick={() => selectMode(value)}
                 className={`h-11 flex-1 cursor-pointer rounded-ui text-sm font-bold transition-all duration-500 ease-expo active:scale-95 active:duration-100 ${mode === value ? "bg-surface text-ink shadow-soft" : "text-ink-soft hover:text-ink"}`}
               >
-                {label}
+                {t(label)}
               </button>
             ))}
           </div>
@@ -93,10 +97,10 @@ export default function AuthPage() {
           <div style={{animationDelay: "160ms"}} className="mb-8 animate-rise">
             <div key={mode} className="flex animate-rise flex-col gap-2">
               <h1 className={pageTitle}>
-                {isLogin ? "Bienvenido" : "Empecemos"}
+                {isLogin ? t("Bienvenido") : t("Empecemos")}
               </h1>
               <p className="text-base text-ink-soft">
-                {isLogin ? "Entrá para seguir con tus notas y tu calendario." : "Creá tu cuenta para guardar tus notas."}
+                {isLogin ? t("Entrá para seguir con tus notas y tu calendario.") : t("Creá tu cuenta para guardar tus notas.")}
               </p>
             </div>
           </div>
@@ -105,35 +109,35 @@ export default function AuthPage() {
             <div key={mode} className="flex animate-rise flex-col gap-6">
               {!isLogin && (
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="name" className={sectionLabel}>Nombre</label>
-                  <input id="name" type="text" required autoComplete="name" placeholder="Tu nombre" value={name}
+                  <label htmlFor="name" className={sectionLabel}>{t("Nombre")}</label>
+                  <input id="name" type="text" required autoComplete="name" placeholder={t("Tu nombre")} value={name}
                          onChange={(e) => setName(e.target.value)} className={input}/>
                 </div>
               )}
 
               <div className="flex flex-col gap-2">
-                <label htmlFor="email" className={sectionLabel}>Email</label>
+                <label htmlFor="email" className={sectionLabel}>{t("Email")}</label>
                 <input id="email" type="email" required autoComplete="email" placeholder="nombre@email.com" value={email}
                        onChange={(e) => setEmail(e.target.value)} className={input}/>
             </div>
 
             <div className="flex flex-col gap-2">
-              <label htmlFor="password" className={sectionLabel}>Contraseña</label>
-              <input id="password" type="password" required minLength={8} autoComplete={isLogin ? "current-password" : "new-password"} placeholder="Mínimo 8 caracteres" value={password}
+              <label htmlFor="password" className={sectionLabel}>{t("Contraseña")}</label>
+              <input id="password" type="password" required minLength={8} autoComplete={isLogin ? "current-password" : "new-password"} placeholder={t("Mínimo 8 caracteres")} value={password}
                      onChange={(e) => setPassword(e.target.value)} className={input}/>
             </div>
 
-            {error && <p role="alert" className="rounded-ui bg-red-600/10 px-4 py-3 text-sm font-semibold text-red-600">{error}</p>}
+            {error && <p role="alert" className="rounded-ui bg-red-600/10 px-4 py-3 text-sm font-semibold text-red-600">{t(error)}</p>}
 
             <button type="submit" disabled={submitting} className={`${btnPrimary} w-full`}>
-              {submitting ? "Un momento..." : isLogin ? "Entrar" : "Crear cuenta"}
+              {submitting ? t("Un momento...") : isLogin ? t("Entrar") : t("Crear cuenta")}
             </button>
             </div>
           </form>
 
           {providers.length > 0 && (
             <div style={{animationDelay: "320ms"}} className="mt-8 flex animate-rise flex-col gap-3">
-              <p className={`${sectionLabel} text-center`}>o continuá con</p>
+              <p className={`${sectionLabel} text-center`}>{t("o continuá con")}</p>
               {providers.map(({id, label}) => (
                 <a key={id} href={`${API_URL}/auth/${id}`} className={`${btnSoft} w-full`}>
                   {label}

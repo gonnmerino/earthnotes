@@ -11,8 +11,11 @@ import {apiFetch} from "../utils/client.js";
 import {btnPrimary, pageTitle} from "../utils/menuStyles.js";
 import {brand} from "../brand.js";
 import Brand from "../ui/Brand.jsx";
+import LanguageSwitcher from "../ui/LanguageSwitcher.jsx";
+import {useI18n} from "../i18n/useI18n.js";
 
 export default function PublicNote() {
+  const {t} = useI18n();
   const token = window.location.pathname.replace(/^\/view\//, "");
   const [note, setNote] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -35,8 +38,8 @@ export default function PublicNote() {
   }, [token]);
 
   useEffect(() => {
-    if (note) document.title = `${note.title || "Sin título"} - ${brand.name}`;
-  }, [note]);
+    if (note) document.title = `${note.title || t("Sin título")} - ${brand.name}`;
+  }, [note, t]);
 
   useEffect(() => {
     if (!editor || !note) return;
@@ -47,21 +50,22 @@ export default function PublicNote() {
     <div className="flex min-h-dvh flex-col bg-paper text-ink">
       <header className="flex h-16 shrink-0 animate-rise items-center px-6">
         <Brand/>
-        <p className="ml-auto grid h-9 place-items-center rounded-ui bg-tint px-4 text-xs font-bold text-ink-soft">Solo lectura</p>
+        <LanguageSwitcher/>
+        <p className="ml-3 grid h-9 place-items-center rounded-ui bg-tint px-4 text-xs font-bold text-ink-soft">{t("Solo lectura")}</p>
       </header>
 
       {failed ? (
         <main className="grid flex-1 place-items-center px-6 pb-16">
           <section className="w-full max-w-md animate-rise rounded-ui border border-line bg-surface p-6 shadow-soft sm:p-8">
-            <h1 className={`${pageTitle} mb-2`}>Enlace no válido</h1>
-            <p className="mb-8 text-base text-ink-soft">Este enlace no es válido o ya fue revocado.</p>
-            <a href="/" className={`${btnPrimary} w-full`}>Ir a {brand.name}</a>
+            <h1 className={`${pageTitle} mb-2`}>{t("Enlace no válido")}</h1>
+            <p className="mb-8 text-base text-ink-soft">{t("Este enlace no es válido o ya fue revocado.")}</p>
+            <a href="/" className={`${btnPrimary} w-full`}>{t("Ir a {name}", {name: brand.name})}</a>
           </section>
         </main>
       ) : (
         <main className="mx-auto w-full max-w-[42.5rem] flex-1 px-6 pb-32 pt-4">
           {!note ? (
-            <p className="text-base font-semibold text-ink-faint">Cargando...</p>
+            <p className="text-base font-semibold text-ink-faint">{t("Cargando...")}</p>
           ) : (
             <article className="animate-rise">
               <h1 className={`${pageTitle} mb-8 sm:mb-12`}>

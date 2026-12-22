@@ -1,4 +1,6 @@
 import {useLayoutEffect, useRef, useState} from "react";
+import {createPortal} from "react-dom";
+import {useNoteDrag} from "./useNoteDrag.js";
 import {summaryOf} from "../../utils/notePreview.js";
 import {columnsFor, layoutOf, rowSize, rowsFor, sizeOf} from "../../utils/noteLayout.js";
 import NoteCard from "./NoteCard.jsx";
@@ -37,10 +39,12 @@ function useHeightInRows(active) {
   return [ref, rows];
 }
 
-export default function NoteGrid({notes, onOpen, lead}) {
+export default function NoteGrid({notes, onOpen, lead, onReorder, onMenu}) {
   const columns = columnsFor(notes.length);
   const around = columns >= SIDES_FROM;
   const [leadRef, leadRows] = useHeightInRows(around);
+  const gridRef = useRef(null);
+  const {drag, bind} = useNoteDrag({gridRef, notes, onReorder, onMenu});
   const style = {
     "--columns-base": template(Math.min(columns, 2)),
     "--columns-md": template(Math.min(columns, 3)),
@@ -54,7 +58,7 @@ export default function NoteGrid({notes, onOpen, lead}) {
   };
 
   const grid = (
-    <div style={style} className="mx-auto grid w-full max-w-(--grid-width) grid-flow-dense grid-cols-(--columns-base) gap-x-4 md:grid-cols-(--columns-md) xl:grid-cols-(--columns-xl) 2xl:grid-cols-(--columns-2xl)">
+    <div ref={gridRef} style={style} className="mx-auto grid w-full max-w-(--grid-width) grid-flow-dense grid-cols-(--columns-base) gap-x-4 md:grid-cols-(--columns-md) xl:grid-cols-(--columns-xl) 2xl:grid-cols-(--columns-2xl)">
       {around && (
         <div style={{gridRow: `1 / span ${leadRows}`}} className="col-(--lead-base) md:col-(--lead-md) xl:col-(--lead-xl) 2xl:col-(--lead-2xl)">
           <div ref={leadRef} className="pb-8">{lead}</div>
@@ -63,8 +67,15 @@ export default function NoteGrid({notes, onOpen, lead}) {
       {notes.map((note, index) => {
         const size = sizeOf(weightOf(note));
         const layout = layoutOf(note, size, columns > 1 && notes.length > 3);
-        return <NoteCard key={note.id} note={note} index={index} layout={layout} onOpen={onOpen}/>;
+        const state = drag?.note.id === note.id ? "dragging" : drag?.overId === note.id ? "target" : undefined;
+        return <NoteCard key={note.id} note={note} index={index} layout={layout} onOpen={onOpen} bind={bind(note, layout)} state={state}/>;
       })}
+      {drag && createPortal(
+        <div style={{position: "fixed", left: drag.x - drag.offsetX, top: drag.y - drag.offsetY, width: drag.width, zIndex: 60, rotate: "2deg", scale: "1.04"}} className="pointer-events-none shadow-lift [border-radius:var(--radius-ui)]">
+          <NoteCard ghost note={drag.note} index={0} layout={drag.layout} onOpen={() => {}}/>
+        </div>,
+        document.body,
+      )}
     </div>
   );
 

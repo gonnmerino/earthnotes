@@ -1,15 +1,31 @@
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {useEditorState} from "@tiptap/react";
 import {BubbleMenu} from "@tiptap/react/menus";
 import {menuSurface, menuItem, menuItemActive, menuTitle, sectionLabel, tool, toolIdle, toolOn} from "../../utils/menuStyles.js";
 import {ITEMS} from "../../utils/slashCommand.js";
 import Icon from "../../ui/Icon.jsx";
 import MenuIcon from "../../ui/MenuIcon.jsx";
+import {useI18n} from "../../i18n/useI18n.js";
 
 const BLOCK_ITEMS = ITEMS.filter((item) => item.group !== "Formato");
 
 const TOUCH_OPTIONS = {placement: "bottom", offset: 48};
 const touchDevice = () => window.matchMedia("(pointer: coarse)").matches;
+
+// El menú de bloques se abre hacia donde haya lugar: al final de una nota no queda espacio debajo
+const LIST_MAX = 320;
+const LIST_MIN = 200;
+const BOTTOM_RESERVED = 100; // el dock flotante ocupa el borde inferior
+const EDGE_GAP = 16;
+
+const listPlacement = (trigger) => {
+  const rect = trigger.getBoundingClientRect();
+  const viewport = window.visualViewport?.height ?? window.innerHeight;
+  const below = viewport - rect.bottom - BOTTOM_RESERVED;
+  const above = rect.top - EDGE_GAP;
+  const up = below < LIST_MIN && above > below;
+  return {up, max: Math.max(Math.min(LIST_MAX, up ? above : below), 120)};
+};
 
 const INLINE = [
   {name: "bold", title: "Negrita", label: "B", style: "font-bold", run: (c) => c.toggleBold()},
@@ -32,7 +48,10 @@ const currentBlock = (editor) => {
 };
 
 export const BubbleToolbar = ({editor}) => {
+    const {t} = useI18n();
     const [open, setOpen] = useState(false);
+    const [placement, setPlacement] = useState({up: false, max: LIST_MAX});
+    const trigger = useRef(null);
 
     const state = useEditorState({
       editor,
@@ -68,15 +87,17 @@ export const BubbleToolbar = ({editor}) => {
     return (
       <BubbleMenu editor={editor} options={touchDevice() ? TOUCH_OPTIONS : undefined} className={`${menuSurface} relative flex items-center gap-1`}>
         <button
+          ref={trigger}
           type="button"
           aria-expanded={open}
           onMouseDown={(e) => {
             keepFocus(e);
+            if (!open) setPlacement(listPlacement(trigger.current));
             setOpen(!open);
           }}
           className={`${tool} w-36 justify-between px-3 max-sm:w-28 ${open ? toolOn : toolIdle}`}
         >
-          <span className="truncate">{state.block}</span>
+          <span className="truncate">{t(state.block)}</span>
           <Icon name="chevronDown" size={16}/>
         </button>
 
@@ -86,8 +107,8 @@ export const BubbleToolbar = ({editor}) => {
           <button
             key={btn.name}
             type="button"
-            title={btn.title}
-            aria-label={btn.title}
+            title={t(btn.title)}
+            aria-label={t(btn.title)}
             aria-pressed={state[btn.name]}
             onMouseDown={(e) => {
               keepFocus(e);
@@ -100,11 +121,11 @@ export const BubbleToolbar = ({editor}) => {
         ))}
 
         {open && (
-          <div className={`${menuSurface} scroll-soft absolute left-0 top-full mt-2 max-h-80 w-72 overflow-y-auto`}>
+          <div style={{maxHeight: placement.max}} className={`${menuSurface} scroll-soft absolute left-0 w-72 overflow-y-auto ${placement.up ? "bottom-full mb-2" : "top-full mt-2"}`}>
             {BLOCK_ITEMS.map((item, index) => (
               <div key={item.title}>
                 {(index === 0 || BLOCK_ITEMS[index - 1].group !== item.group) && (
-                  <p className={`${sectionLabel} px-2 pb-2 ${index === 0 ? "pt-1" : "pt-4"}`}>{item.group}</p>
+                  <p className={`${sectionLabel} px-2 pb-2 ${index === 0 ? "pt-1" : "pt-4"}`}>{t(item.group)}</p>
                 )}
                 <button
                   type="button"
@@ -116,7 +137,7 @@ export const BubbleToolbar = ({editor}) => {
                   className={`${menuItem} ${item.title === state.block ? menuItemActive : ""}`}
                 >
                   <MenuIcon icon={item.icon}/>
-                  <span className={menuTitle}>{item.title}</span>
+                  <span className={menuTitle}>{t(item.title)}</span>
                   {item.title === state.block && <Icon name="check" size={18}/>}
                 </button>
               </div>

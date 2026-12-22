@@ -1,6 +1,7 @@
 import {Extension, ReactRenderer} from "@tiptap/react";
 import Suggestion from "@tiptap/suggestion";
 import {SlashMenu} from "../components/editor/SlashMenu.jsx";
+import {translate} from "../i18n/i18n.js";
 
 const cmd = (accion) => ({editor, range}) =>
   accion(editor.chain().focus().deleteRange(range)).run();
@@ -107,12 +108,9 @@ export const SlashCommand = Extension.create({
 
         items: ({query}) => {
           const q = query.toLowerCase();
-          return ITEMS.filter(
-            (item) =>
-              item.title.toLowerCase().includes(q) ||
-              item.description.toLowerCase().includes(q) ||
-              item.group.toLowerCase().includes(q)
-          );
+          // Se busca en el texto original y en el del idioma activo
+          const matches = (text) => text.toLowerCase().includes(q) || translate(text).toLowerCase().includes(q);
+          return ITEMS.filter((item) => matches(item.title) || matches(item.description) || matches(item.group));
         },
 
         render: () => {

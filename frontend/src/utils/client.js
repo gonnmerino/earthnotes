@@ -1,3 +1,5 @@
+import {translate} from "../i18n/i18n.js";
+
 const API_URL = import.meta.env.VITE_API_URL;
 
 let accessToken = null
@@ -55,6 +57,18 @@ export function refreshSession() {
   return refreshing
 }
 
+// El servidor responde sus errores en español: se traducen al idioma activo al leerlos
+function translateErrors(res) {
+  if (res.ok) return res
+  const json = res.json.bind(res)
+  res.json = async () => {
+    const data = await json()
+    if (typeof data?.error === "string") data.error = translate(data.error)
+    return data
+  }
+  return res
+}
+
 export async function apiFetch(path, options = {}) {
   const send = () =>
     fetch(`${API_URL}${path}`, {
@@ -78,5 +92,5 @@ export async function apiFetch(path, options = {}) {
     }
   }
 
-  return res
+  return translateErrors(res)
 }

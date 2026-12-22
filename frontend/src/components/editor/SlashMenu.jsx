@@ -1,9 +1,10 @@
 import {forwardRef, useEffect, useImperativeHandle, useRef, useState} from "react";
 import {menuItemActive, menuItemCompact, menuSurface, menuTitle, sectionLabel} from "../../utils/menuStyles.js";
 import MenuIcon from "../../ui/MenuIcon.jsx";
+import {useI18n} from "../../i18n/useI18n.js";
 
 export const SlashMenu = forwardRef((props, ref) => {
-
+  const {t} = useI18n();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const listRef = useRef(null);
 
@@ -58,7 +59,7 @@ export const SlashMenu = forwardRef((props, ref) => {
           return (
             <div key={item.title}>
               {showGroup && (
-                <p className={`${sectionLabel} px-2 pb-1 ${index === 0 ? "pt-1" : "pt-3"}`}>{item.group}</p>
+                <p className={`${sectionLabel} px-2 pb-1 ${index === 0 ? "pt-1" : "pt-3"}`}>{t(item.group)}</p>
               )}
               <button
                 type="button"
@@ -73,14 +74,14 @@ export const SlashMenu = forwardRef((props, ref) => {
                 className={`${menuItemCompact} ${isSelected ? menuItemActive : ""}`}
               >
                 <MenuIcon icon={item.icon} compact/>
-                <span className={`${menuTitle} truncate`}>{item.title}</span>
+                <span className={`${menuTitle} truncate`}>{t(item.title)}</span>
               </button>
             </div>
           );
         })
       ) : (
         <p className="px-2 py-6 text-center text-sm font-semibold text-ink-faint">
-          No hay comandos que coincidan
+          {t("No hay comandos que coincidan")}
         </p>
       )}
     </div>

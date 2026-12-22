@@ -5,8 +5,8 @@ import ConfirmDialog from "../dialogs/ConfirmDialog.jsx";
 import EventSidebar from "./EventSidebar.jsx";
 import Icon from "../../ui/Icon.jsx";
 import TopBar from "../shell/TopBar.jsx";
+import {useI18n} from "../../i18n/useI18n.js";
 
-const WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 const MAX_VISIBLE = 3;
 const PERIOD_ORDER = {mañana: "09:00", tarde: "15:00", noche: "21:00"};
 
@@ -16,13 +16,11 @@ const pad = (value) => String(value).padStart(2, "0");
 const toKey = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 const firstOfMonth = (date) => new Date(date.getFullYear(), date.getMonth(), 1);
 const whenOf = (event) => event.time ?? event.period;
+const whenText = (event, t) => event.time ?? t(event.period);
 const sortKey = (event) => event.time ?? PERIOD_ORDER[event.period] ?? "99:99";
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const emptyForm = (date) => ({id: null, title: "", date, time: "", period: ""});
 
-const monthName = new Intl.DateTimeFormat("es-AR", {month: "long"});
-const shortMonth = new Intl.DateTimeFormat("es-AR", {month: "short"});
-const dayLabel = new Intl.DateTimeFormat("es-AR", {weekday: "long", day: "numeric", month: "long"});
 
 const MOBILE_QUERY = "(max-width: 767px)";
 const subscribeMobile = (callback) => {
@@ -42,6 +40,14 @@ const buildDays = (monthStart) => {
 };
 
 export default function Calendar({sidebarOpen, onOpenSidebar}) {
+  const {t, locale} = useI18n();
+  const {monthName, shortMonth, dayLabel, weekdays} = useMemo(() => ({
+    monthName: new Intl.DateTimeFormat(locale, {month: "long"}),
+    shortMonth: new Intl.DateTimeFormat(locale, {month: "short"}),
+    dayLabel: new Intl.DateTimeFormat(locale, {weekday: "long", day: "numeric", month: "long"}),
+    // La semana arranca en lunes (el 1 de enero de 2024 fue lunes)
+    weekdays: Array.from({length: 7}, (_, index) => new Intl.DateTimeFormat(locale, {weekday: "short"}).format(new Date(2024, 0, 1 + index))),
+  }), [locale]);
   const [monthStart, setMonthStart] = useState(() => firstOfMonth(new Date()));
   const [events, setEvents] = useState([]);
   const [expanded, setExpanded] = useState(() => new Set());
@@ -138,8 +144,8 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
   };
 
   const save = async () => {
-    if (!form.title.trim()) return setError("Escribí un título");
-    if (!form.date) return setError("Elegí una fecha");
+    if (!form.title.trim()) return setError(t("Escribí un título"));
+    if (!form.date) return setError(t("Elegí una fecha"));
 
     setSaving(true);
     setError(null);
@@ -157,7 +163,7 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
 
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      return setError(data.error ?? "No se pudo guardar el evento");
+      return setError(data.error ?? t("No se pudo guardar el evento"));
     }
 
     if (form.date < from || form.date > to) {
@@ -189,15 +195,15 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
               {capitalize(monthName.format(monthStart))} <span className="text-ink-faint">{monthStart.getFullYear()}</span>
             </h1>
             <div className="ml-auto flex gap-1 rounded-ui bg-tint p-1">
-              <button type="button" aria-label="Mes anterior" onClick={() => goToMonth(-1)} className={navButton}><Icon name="chevronLeft"/></button>
-              <button type="button" onClick={() => setMonthStart(firstOfMonth(new Date()))} className={navButton}>Hoy</button>
-              <button type="button" aria-label="Mes siguiente" onClick={() => goToMonth(1)} className={navButton}><Icon name="chevronRight"/></button>
+              <button type="button" aria-label={t("Mes anterior")} onClick={() => goToMonth(-1)} className={navButton}><Icon name="chevronLeft"/></button>
+              <button type="button" onClick={() => setMonthStart(firstOfMonth(new Date()))} className={navButton}>{t("Hoy")}</button>
+              <button type="button" aria-label={t("Mes siguiente")} onClick={() => goToMonth(1)} className={navButton}><Icon name="chevronRight"/></button>
             </div>
           </header>
 
           <div className="overflow-hidden rounded-ui border border-line bg-surface shadow-soft">
             <div className="grid grid-cols-7 border-b border-line">
-              {WEEKDAYS.map((name) => (
+              {weekdays.map((name) => (
                 <p key={name} className={`${sectionLabel} py-3 text-center md:pl-2 md:pr-3 md:text-right`}>{name}</p>
               ))}
             </div>
@@ -247,7 +253,7 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
                             }}
                             className={`flex h-7 w-full min-w-0 cursor-pointer items-center gap-1 rounded-ui px-3 text-left text-xs font-bold transition-all duration-500 ease-expo hover:scale-105 active:scale-95 active:duration-100 ${selected ? "bg-ink text-on-ink" : "bg-tint text-ink"}`}
                           >
-                            {whenOf(event) && <span className={`shrink-0 font-semibold ${selected ? "text-on-ink/70" : "text-ink-soft"}`}>{whenOf(event)}</span>}
+                            {whenOf(event) && <span className={`shrink-0 font-semibold ${selected ? "text-on-ink/70" : "text-ink-soft"}`}>{whenText(event, t)}</span>}
                             <span className="truncate">{event.title}</span>
                           </button>
                         );
@@ -261,7 +267,7 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
                           }}
                           className="cursor-pointer px-2 text-left text-xs font-bold text-ink-faint transition-colors duration-300 hover:text-ink"
                         >
-                          {isExpanded ? "Ver menos" : `+${hidden} más`}
+                          {isExpanded ? t("Ver menos") : t("+{count} más", {count: hidden})}
                         </button>
                       )}
                     </div>
@@ -276,11 +282,11 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
               <h2 className={sectionLabel}>{form.date && capitalize(dayLabel.format(new Date(`${form.date}T00:00:00`)))}</h2>
               <button type="button" onClick={addOnMobile} className={btnSoft}>
                 <Icon name="plus"/>
-                Agregar
+                {t("Agregar")}
               </button>
             </div>
-            {dayEvents.length === 0 && <p className="text-sm text-ink-faint">Sin eventos este día</p>}
-            <ul aria-label="Eventos del día" className="flex flex-col gap-2">
+            {dayEvents.length === 0 && <p className="text-sm text-ink-faint">{t("Sin eventos este día")}</p>}
+            <ul aria-label={t("Eventos del día")} className="flex flex-col gap-2">
               {dayEvents.map((event) => (
                 <li key={event.id}>
                   <button
@@ -288,7 +294,7 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
                     onClick={() => viewOnMobile(event)}
                     className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-ui bg-tint px-4 text-left text-sm font-bold text-ink transition-all duration-500 ease-expo active:scale-95 active:duration-100"
                   >
-                    {whenOf(event) && <span className="shrink-0 font-semibold text-ink-soft">{whenOf(event)}</span>}
+                    {whenOf(event) && <span className="shrink-0 font-semibold text-ink-soft">{whenText(event, t)}</span>}
                     <span className="truncate">{event.title}</span>
                   </button>
                 </li>
@@ -313,9 +319,9 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
 
         <ConfirmDialog
           open={toDelete !== null}
-          title="¿Eliminar evento?"
-          message={toDelete ? `"${toDelete.title}"${whenOf(toDelete) ? ` (${whenOf(toDelete)})` : ""} se va a quitar del calendario.` : ""}
-          confirmLabel="Eliminar"
+          title={t("¿Eliminar evento?")}
+          message={toDelete ? t("\"{title}\"{when} se va a quitar del calendario.", {title: toDelete.title, when: whenOf(toDelete) ? ` (${whenText(toDelete, t)})` : ""}) : ""}
+          confirmLabel={t("Eliminar")}
           danger
           onConfirm={removeEvent}
           onCancel={() => setToDelete(null)}

@@ -15,7 +15,7 @@ export class ChatController {
   @HttpCode(200)
   @Bind(Req(), Body({ schema: chatRequestSchema }))
   async chat(req, body) {
-    return this.chatService.chat(req.user.id, body.message);
+    return this.chatService.chat(req.user.id, body.message, body.language);
   }
 
   @Post('undo')

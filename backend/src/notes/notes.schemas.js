@@ -17,3 +17,7 @@ export const updateNoteSchema = z.object({
 export const updateContentSchema = z.object({
   content: z.string(),
 });
+
+export const homeOrderSchema = z.object({
+  ids: z.array(z.string().max(100)).max(5000),
+});

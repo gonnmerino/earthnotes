@@ -5,6 +5,7 @@ import {apiFetch} from "../../utils/client.js";
 import BrandIcon from "../../ui/BrandIcon.jsx";
 import ConfirmDialog from "../dialogs/ConfirmDialog.jsx";
 import Icon from "../../ui/Icon.jsx";
+import {useI18n} from "../../i18n/useI18n.js";
 
 const MCP_URL = `${import.meta.env.VITE_API_URL}/mcp`;
 
@@ -62,6 +63,7 @@ function Step({number, title}) {
 }
 
 function CopyBlock({label, value}) {
+  const {t} = useI18n();
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
@@ -76,13 +78,13 @@ function CopyBlock({label, value}) {
 
   return (
     <div>
-      {label && <p className={`${sectionLabel} mb-2 px-1`}>{label}</p>}
+      {label && <p className={`${sectionLabel} mb-2 px-1`}>{t(label)}</p>}
       <div className="flex items-center gap-4 rounded-ui bg-tint py-2 pl-4 pr-2">
         <code className="min-w-0 flex-1 select-all break-all font-mono text-sm font-semibold text-ink">{value}</code>
         <button
           type="button"
           onClick={copy}
-          aria-label={copied ? "Copiado" : "Copiar"}
+          aria-label={copied ? t("Copiado") : t("Copiar")}
           className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-ui bg-surface text-ink-soft shadow-soft transition-all duration-500 ease-expo hover:text-ink active:scale-90 active:duration-100"
         >
           <Icon name={copied ? "check" : "copy"}/>
@@ -93,6 +95,7 @@ function CopyBlock({label, value}) {
 }
 
 export default function McpSettings() {
+  const {t, locale} = useI18n();
   const [tokens, setTokens] = useState([]);
   const [app, setApp] = useState(null);
   const [name, setName] = useState("");
@@ -116,7 +119,7 @@ export default function McpSettings() {
 
   const connect = async (e) => {
     e.preventDefault();
-    const res = await apiFetch("/api-tokens", {method: "POST", body: JSON.stringify({name: name.trim() || app.label})});
+    const res = await apiFetch("/api-tokens", {method: "POST", body: JSON.stringify({name: name.trim() || t(app.label)})});
     if (!res.ok) return;
 
     const created = await res.json();
@@ -136,14 +139,14 @@ export default function McpSettings() {
   return (
     <div className="flex flex-col gap-12">
       <header>
-        <h3 className="mb-3 text-2xl font-extrabold tracking-tight text-ink">Conectar una app</h3>
+        <h3 className="mb-3 text-2xl font-extrabold tracking-tight text-ink">{t("Conectar una app")}</h3>
         <p className="max-w-xl text-base text-ink-soft">
-          Usá tus notas desde tu app de inteligencia artificial favorita.
+          {t("Usá tus notas desde tu app de inteligencia artificial favorita.")}
         </p>
       </header>
 
       <section>
-        <Step number="1" title="Elegí la app"/>
+        <Step number="1" title={t("Elegí la app")}/>
         <div className="flex flex-wrap gap-3">
           {APPS.map((item) => (
             <button
@@ -154,7 +157,7 @@ export default function McpSettings() {
               className={`inline-flex h-11 cursor-pointer items-center gap-2 rounded-ui px-4 text-sm font-bold transition-colors duration-300 ${item.id === app?.id ? "bg-ink text-on-ink" : "bg-tint text-ink hover:bg-line"}`}
             >
               {brandPaths[item.id] ? <BrandIcon name={item.id}/> : <Icon name="link"/>}
-              {item.label}
+              {t(item.label)}
             </button>
           ))}
         </div>
@@ -162,18 +165,18 @@ export default function McpSettings() {
 
       {app && (
         <section>
-          <Step number="2" title={`Conectá ${app.label}`}/>
+          <Step number="2" title={t("Conectá {app}", {app: t(app.label)})}/>
           {newToken ? (
             <>
               <ol className="flex flex-col gap-6">
                 {app.steps(newToken).map((step) => (
                   <li key={step.text ?? step.label} className="flex flex-col gap-2">
-                    {step.text && <p className="px-1 text-sm text-ink-soft">{step.text}</p>}
+                    {step.text && <p className="px-1 text-sm text-ink-soft">{t(step.text)}</p>}
                     {step.value && <CopyBlock label={step.label} value={step.value}/>}
                   </li>
                 ))}
               </ol>
-              <p className="mt-4 px-1 text-sm font-semibold text-ink">Copialo ahora: no se vuelve a mostrar. No lo compartas.</p>
+              <p className="mt-4 px-1 text-sm font-semibold text-ink">{t("Copialo ahora: no se vuelve a mostrar. No lo compartas.")}</p>
             </>
           ) : (
             <form onSubmit={connect} className="flex items-center gap-3">
@@ -181,12 +184,12 @@ export default function McpSettings() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 maxLength={60}
-                placeholder="Nombre (opcional)"
-                aria-label="Nombre de la conexión"
+                placeholder={t("Nombre (opcional)")}
+                aria-label={t("Nombre de la conexión")}
                 className={nameInput}
               />
               <button type="submit" className={btnPrimary}>
-                Conectar
+                {t("Conectar")}
               </button>
             </form>
           )}
@@ -195,17 +198,17 @@ export default function McpSettings() {
 
       {tokens.length > 0 && (
         <section>
-          <h4 className={`${sectionLabel} mb-3 px-1`}>Apps conectadas</h4>
+          <h4 className={`${sectionLabel} mb-3 px-1`}>{t("Apps conectadas")}</h4>
           <ul className="flex flex-col gap-2">
             {tokens.map((token) => (<li key={token.id} className="flex items-center gap-4 rounded-ui bg-tint py-3 pl-4 pr-3">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold text-ink">{token.name}</p>
                   <p className="mt-1 text-xs text-ink-faint">
-                    {token.last_used_at ? `Último uso el ${new Date(token.last_used_at).toLocaleDateString("es-AR")}` : "Todavía sin usar"}
+                    {token.last_used_at ? t("Último uso el {date}", {date: new Date(token.last_used_at).toLocaleDateString(locale)}) : t("Todavía sin usar")}
                   </p>
                 </div>
                 <button type="button" onClick={() => setTokenToRevoke(token)} className={btnDanger}>
-                  Desconectar
+                  {t("Desconectar")}
                 </button>
               </li>))}
           </ul>
@@ -214,9 +217,9 @@ export default function McpSettings() {
 
       <ConfirmDialog
         open={tokenToRevoke !== null}
-        title="¿Desconectar app?"
-        message={`"${tokenToRevoke?.name}" dejará de tener acceso a tus notas.`}
-        confirmLabel="Desconectar"
+        title={t("¿Desconectar app?")}
+        message={t("\"{name}\" dejará de tener acceso a tus notas.", {name: tokenToRevoke?.name})}
+        confirmLabel={t("Desconectar")}
         danger
         onConfirm={revokeToken}
         onCancel={() => setTokenToRevoke(null)}

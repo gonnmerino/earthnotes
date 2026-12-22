@@ -3,7 +3,9 @@ import {apiFetch} from "../../utils/client.js";
 import {press} from "../../utils/menuStyles.js";
 import {isMobileNow} from "../../utils/mobile.js";
 import {useSpeech} from "../../utils/useSpeech.js";
+import {getLanguage} from "../../i18n/i18n.js";
 import Icon from "../../ui/Icon.jsx";
+import {useI18n} from "../../i18n/useI18n.js";
 
 const EXAMPLES = [
   "Mañana turno con el dentista",
@@ -15,9 +17,10 @@ const EXAMPLES = [
   "El jueves cumple mamá",
 ];
 
-const pick = () => [...EXAMPLES].sort(() => Math.random() - 0.5).slice(0, 3);
+const pick = () => [...EXAMPLES].sort(() => Math.random() - 0.5).slice(0, 2);
 
 export default function Composer({onResult, onNotesChanged, onFocusChange}) {
+  const {t} = useI18n();
   const [text, setText] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
@@ -45,7 +48,7 @@ export default function Composer({onResult, onNotesChanged, onFocusChange}) {
     setError(null);
     onResult(null);
     try {
-      const res = await apiFetch("/chat", {method: "POST", body: JSON.stringify({message})});
+      const res = await apiFetch("/chat", {method: "POST", body: JSON.stringify({message, language: getLanguage()})});
       if (res.ok) {
         const data = await res.json();
         setText("");
@@ -53,10 +56,10 @@ export default function Composer({onResult, onNotesChanged, onFocusChange}) {
         onNotesChanged();
       } else {
         const data = await res.json().catch(() => ({}));
-        setError(data.error ?? "No se pudo enviar el mensaje");
+        setError(data.error ?? t("No se pudo enviar el mensaje"));
       }
     } catch {
-      setError("No se pudo conectar con el servidor");
+      setError(t("No se pudo conectar con el servidor"));
     }
     setPending(false);
     if (isMobileNow()) inputRef.current?.blur();
@@ -75,13 +78,13 @@ export default function Composer({onResult, onNotesChanged, onFocusChange}) {
   };
 
   const suggest = (example) => {
-    setText(example);
+    setText(t(example));
     inputRef.current?.focus();
   };
 
   return (
     <>
-      <section className="relative flex flex-col gap-3 rounded-ui bg-surface p-4 shadow-soft ring-1 ring-line transition-all duration-500 ease-expo focus-within:shadow-lift focus-within:ring-ink/10 max-lg:flex-row max-lg:items-end max-lg:gap-2 max-lg:p-2 max-lg:shadow-lift">
+      <section className="relative flex flex-col gap-1 rounded-ui bg-surface p-3 shadow-soft ring-1 ring-line transition-all duration-500 ease-expo focus-within:shadow-lift focus-within:ring-ink/10 max-lg:flex-row max-lg:items-end max-lg:gap-2 max-lg:p-2 max-lg:shadow-lift">
         <textarea
           ref={inputRef}
           rows={1}
@@ -91,20 +94,21 @@ export default function Composer({onResult, onNotesChanged, onFocusChange}) {
           onKeyDown={onKeyDown}
           onFocus={() => onFocusChange?.(true)}
           onBlur={() => onFocusChange?.(false)}
-          aria-label="Contale a tus notas lo que pasó o lo que se viene"
-          placeholder="¿Qué querés anotar?"
-          className="block max-h-48 min-h-12 w-full resize-none border-none bg-transparent px-2 text-base leading-6 text-ink outline-none placeholder:text-ink-faint max-lg:max-h-32 max-lg:min-h-11 max-lg:min-w-0 max-lg:flex-1 max-lg:px-3 max-lg:py-2.5 lg:pr-14"
+          aria-label={t("Contale a tus notas lo que pasó o lo que se viene")}
+          placeholder={t("¿Qué querés anotar?")}
+          className="block max-h-48 min-h-10 w-full resize-none border-none bg-transparent px-3 py-2 text-base leading-6 text-ink outline-none placeholder:text-ink-faint max-lg:max-h-32 max-lg:min-h-11 max-lg:min-w-0 max-lg:flex-1 max-lg:px-3 max-lg:py-2.5"
         />
         <div className="flex items-center justify-between gap-3 max-lg:contents">
-          <p className="pl-2 text-xs font-semibold text-ink-faint max-sm:hidden">Enter para enviar · Shift + Enter para otra línea</p>
+          <p className="pl-3 text-xs font-semibold text-ink-faint max-lg:hidden">{t("Enter para enviar · Shift + Enter para otra línea")}</p>
+          <div className="flex items-center gap-2 max-lg:contents">
           <button
             type="button"
             onClick={toggleDictation}
             onMouseDown={(event) => event.preventDefault()}
             disabled={pending}
-            aria-label={speech.listening || speech.preparing ? "Dejar de dictar" : "Dictar por voz"}
+            aria-label={speech.listening || speech.preparing ? t("Dejar de dictar") : t("Dictar por voz")}
             aria-pressed={speech.listening || speech.preparing}
-            className={`${press} grid size-11 shrink-0 cursor-pointer place-items-center rounded-ui disabled:cursor-default disabled:opacity-30 lg:absolute lg:right-4 lg:top-4 bg-ink text-on-ink ${speech.listening || speech.preparing ? "animate-pulse ring-4 ring-ink/20" : ""}`}
+            className={`${press} grid size-11 shrink-0 cursor-pointer place-items-center rounded-ui disabled:cursor-default disabled:opacity-30 bg-ink text-on-ink ${speech.listening || speech.preparing ? "animate-pulse ring-4 ring-ink/20" : ""}`}
           >
             <Icon name="mic"/>
           </button>
@@ -113,24 +117,25 @@ export default function Composer({onResult, onNotesChanged, onFocusChange}) {
             onClick={send}
             onMouseDown={(event) => event.preventDefault()}
             disabled={!text.trim() || pending}
-            aria-label={pending ? "Anotando" : "Anotar"}
-            className={`${press} ml-auto grid size-11 shrink-0 cursor-pointer place-items-center rounded-ui bg-ink text-on-ink disabled:cursor-default disabled:opacity-30 ${pending ? "animate-pulse" : ""}`}
+            aria-label={pending ? t("Anotando") : t("Anotar")}
+            className={`${press} grid size-11 shrink-0 cursor-pointer place-items-center rounded-ui bg-ink text-on-ink disabled:cursor-default disabled:opacity-30 ${pending ? "animate-pulse" : ""}`}
           >
             <Icon name="arrowUp"/>
           </button>
+          </div>
         </div>
       </section>
       {!text && !pending && (
         <div className="flex flex-wrap justify-center gap-2 max-lg:hidden">
           {examples.map((example) => (
             <button key={example} type="button" onClick={() => suggest(example)} className={`${press} h-9 max-w-full cursor-pointer truncate rounded-ui bg-tint px-4 text-sm font-semibold text-ink-soft hover:bg-line`}>
-              {example}
+              {t(example)}
             </button>
           ))}
         </div>
       )}
-      {speech.preparing && <p role="status" className="text-center text-sm text-ink-faint">Preparando el dictado… la primera vez tarda unos segundos</p>}
-      {(error ?? speech.error) && <p role="alert" className="text-center text-sm text-red-600">{error ?? speech.error}</p>}
+      {speech.preparing && <p role="status" className="text-center text-sm text-ink-faint">{t("Preparando el dictado… la primera vez tarda unos segundos")}</p>}
+      {(error ?? speech.error) && <p role="alert" className="text-center text-sm text-red-600">{error ?? t(speech.error)}</p>}
     </>
   );
 }

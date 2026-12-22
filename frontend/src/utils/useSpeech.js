@@ -1,5 +1,7 @@
 import {useEffect, useRef, useState} from "react";
 
+import {localeOf} from "../i18n/i18n.js";
+
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
 
@@ -45,7 +47,7 @@ const voskError = (error) => {
 function startNative({prefix, onText, onEnd, onError, onFallback}) {
   let replaced = false;
   const recognition = new Recognition();
-  recognition.lang = "es-AR";
+  recognition.lang = localeOf();
   recognition.interimResults = true;
   recognition.onresult = (event) => {
     const transcript = Array.from(event.results, (result) => result[0].transcript).join("");

@@ -2,6 +2,7 @@ import {useEffect, useLayoutEffect, useRef, useState} from "react";
 import {createPortal} from "react-dom";
 import {menuSurface, menuItem, menuTitle} from "../../utils/menuStyles.js";
 import MenuIcon from "../../ui/MenuIcon.jsx";
+import {useI18n} from "../../i18n/useI18n.js";
 
 const ACTIONS = [
   {title: "Agregar columna a la izquierda", icon: "arrowLeft", run: (c) => c.addColumnBefore()},
@@ -18,6 +19,7 @@ const ACTIONS = [
 const EDGE_GAP = 8;
 
 export const TableContextMenu = ({editor}) => {
+  const {t} = useI18n();
   const [position, setPosition] = useState(null);
   const menuRef = useRef(null);
 
@@ -96,7 +98,7 @@ export const TableContextMenu = ({editor}) => {
             className={`${menuItem} ${action.danger ? "hover:bg-red-600/10" : ""}`}
           >
             <MenuIcon icon={action.icon} className={action.danger ? "bg-red-600/10 text-red-600" : ""}/>
-            <span className={`${menuTitle} ${action.danger ? "text-red-600" : ""}`}>{action.title}</span>
+            <span className={`${menuTitle} ${action.danger ? "text-red-600" : ""}`}>{t(action.title)}</span>
           </button>
         ),
       )}

@@ -1,11 +1,13 @@
 import {useEffect, useState} from "react";
 import {useAuth} from "../../auth/AuthContext.jsx";
 import {btnPrimary, btnSoft, inputBase, pageTitle, sectionLabel} from "../../utils/menuStyles.js";
+import {useI18n} from "../../i18n/useI18n.js";
 
 const RESEND_SECONDS = 60;
 
 export default function VerifyEmail({email, onBack}) {
   const {verifyEmail, resendCode} = useAuth();
+  const {t} = useI18n();
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
@@ -38,7 +40,7 @@ export default function VerifyEmail({email, onBack}) {
       await resendCode(email);
       setCode("");
       setCooldown(RESEND_SECONDS);
-      setInfo("Te enviamos un código nuevo.");
+      setInfo(t("Te enviamos un código nuevo."));
     } catch (err) {
       setError(err.message);
     }
@@ -47,15 +49,15 @@ export default function VerifyEmail({email, onBack}) {
   return (
     <div className="flex animate-rise flex-col gap-8">
       <div className="flex flex-col gap-2">
-        <h1 className={pageTitle}>Revisá tu correo</h1>
+        <h1 className={pageTitle}>{t("Revisá tu correo")}</h1>
         <p className="text-base text-ink-soft">
-          Enviamos un código de 6 dígitos a <span className="font-bold text-ink">{email}</span>. Vence en 15 minutos.
+          {t("Enviamos un código de 6 dígitos a")} <span className="font-bold text-ink">{email}</span>. {t("Vence en 15 minutos.")}
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <label htmlFor="code" className={sectionLabel}>Código</label>
+          <label htmlFor="code" className={sectionLabel}>{t("Código")}</label>
           <input id="code" type="text" inputMode="numeric" pattern="\d{6}" maxLength={6} required autoFocus
                  autoComplete="one-time-code" placeholder="123456" value={code}
                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
@@ -66,16 +68,16 @@ export default function VerifyEmail({email, onBack}) {
         {info && <p role="status" className="rounded-ui bg-tint px-4 py-3 text-sm font-semibold text-ink">{info}</p>}
 
         <button type="submit" disabled={submitting || code.length !== 6} className={`${btnPrimary} w-full`}>
-          {submitting ? "Verificando..." : "Verificar y entrar"}
+          {submitting ? t("Verificando...") : t("Verificar y entrar")}
         </button>
       </form>
 
       <div className="flex flex-col gap-3">
         <button type="button" onClick={handleResend} disabled={cooldown > 0} className={`${btnSoft} w-full`}>
-          {cooldown > 0 ? `Reenviar código (${cooldown}s)` : "Reenviar código"}
+          {cooldown > 0 ? t("Reenviar código ({seconds}s)", {seconds: cooldown}) : t("Reenviar código")}
         </button>
         <button type="button" onClick={onBack} className="cursor-pointer text-sm font-bold text-ink-soft hover:text-ink">
-          Usar otro correo
+          {t("Usar otro correo")}
         </button>
       </div>
     </div>
