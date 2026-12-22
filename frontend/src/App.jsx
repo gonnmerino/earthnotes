@@ -27,6 +27,8 @@ export default function App() {
   const activeNote = noteMatch?.params.id;
   const calendarOpen = calendarMatch !== null;
   const [notesLoaded, setNotesLoaded] = useState(false);
+  // La app no se pinta hasta terminar la primera carga: así no aparece vacía y luego se rearma con las notas
+  const [booted, setBooted] = useState(false);
   const [notes, setNotes] = useState([]);
   const [noteToDelete, setNoteToDelete] = useState(null);
   const [noteToLeave, setNoteToLeave] = useState(null);
@@ -109,7 +111,11 @@ export default function App() {
           navigate("/", {replace: true})
         }
       }
-      await loadNotes()
+      try {
+        await loadNotes()
+      } finally {
+        setBooted(true)
+      }
     }
 
     joinFromUrl()
@@ -274,6 +280,8 @@ export default function App() {
   const goHome = () => handleActiveNote(undefined);
   const openSearch = () => setSearchOpen(true);
   const openSidebar = () => setSidebarOpen(true);
+
+  if (!booted) return null
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-paper text-left text-ink print:block print:h-auto print:overflow-visible">
