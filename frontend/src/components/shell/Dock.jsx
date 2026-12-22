@@ -50,7 +50,7 @@ export default function Dock({visible, view, notes, activeId, onOpenSidebar, onH
       <div
         inert={!visible}
         onKeyDown={(e) => e.key === "Escape" && closePanel()}
-        className={`absolute inset-x-2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] ${notesOpen || userOpen ? "z-30" : "z-10"} print:hidden mx-auto flex flex-col gap-2 transition duration-800 ease-spring lg:inset-x-0 lg:bottom-6 lg:w-fit ${visible ? "" : "translate-y-8 scale-90 opacity-0"}`}
+        className={`fixed lg:absolute inset-x-2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] ${notesOpen || userOpen ? "z-30" : "z-10"} print:hidden mx-auto flex flex-col gap-2 transition duration-800 ease-spring lg:inset-x-0 lg:bottom-6 lg:w-fit ${visible ? "" : "translate-y-8 scale-90 opacity-0"}`}
       >
         {(notesOpen || userOpen) && <div onClick={closePanel} onMouseEnter={notesOpen ? closePanel : undefined} aria-hidden="true" className="fixed inset-0"/>}
         {userOpen && (
