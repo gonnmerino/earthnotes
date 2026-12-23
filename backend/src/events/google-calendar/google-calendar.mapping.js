@@ -8,7 +8,9 @@ export const PERIOD_HOURS = {
   noche: ['18:00', '23:00'],
 };
 
-const DEFAULT_DURATION_MIN = 60;
+// Google exige una hora de fin posterior al inicio. Un evento sin duración en Earthnotes
+// se envía con el mínimo que acepta Google, para no inventar una duración.
+const MIN_GOOGLE_DURATION_MIN = 1;
 
 const shiftDate = (date, days) => {
   const d = new Date(`${date}T00:00:00Z`);
@@ -48,7 +50,7 @@ export const todayIn = (timeZone) => localParts(Date.now(), timeZone).date;
 export function localToGoogle(event, timeZone) {
   const summary = event.title;
   if (event.time) {
-    const end = shiftTime(event.date, event.time, event.duration_min ?? DEFAULT_DURATION_MIN);
+    const end = shiftTime(event.date, event.time, event.duration_min ?? MIN_GOOGLE_DURATION_MIN);
     return {
       summary,
       start: { dateTime: `${event.date}T${event.time}:00`, timeZone },

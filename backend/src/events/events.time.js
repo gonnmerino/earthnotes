@@ -1,7 +1,6 @@
 // Duraciones y huecos de horario. Trabajamos en minutos desde las 00:00.
 
 export const DURATION_STEP = 15;
-export const DEFAULT_DURATION = 60; // lo que dura un evento con hora si no se indicó duración
 export const MAX_DURATION = 1440;
 const DAY_END = 1440;
 
@@ -15,10 +14,11 @@ export const toHHMM = (minutes) =>
 
 const roundUp = (minutes) => Math.ceil(minutes / DURATION_STEP) * DURATION_STEP;
 
-// Intervalo que ocupa un evento con hora. Los de franja o día completo no bloquean horario.
+// Intervalo que ocupa un evento con hora. Sin duración solo ocupa su hora de inicio.
+// Los de franja o día completo no bloquean horario.
 export const busyRange = (event) => {
   const start = toMinutes(event.time);
-  return [start, start + (event.duration_min ?? DEFAULT_DURATION)];
+  return [start, start + (event.duration_min ?? 0)];
 };
 
 export const overlapping = (events, startMin, durationMin) =>

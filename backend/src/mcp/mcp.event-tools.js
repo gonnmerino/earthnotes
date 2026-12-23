@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { isIsoDate } from '../events/events.dates';
-import { DEFAULT_DURATION, DURATION_STEP, MAX_DURATION, toHHMM, toMinutes } from '../events/events.time';
+import { DURATION_STEP, MAX_DURATION, toHHMM, toMinutes } from '../events/events.time';
 import { errorResult, guarded, textResult } from './mcp.tools';
 
 const dateSchema = z.string().refine(isIsoDate, 'Fecha inválida, usá el formato YYYY-MM-DD');
@@ -18,8 +18,9 @@ const shortDate = (date) => SHORT_DATE.format(new Date(`${date}T12:00:00Z`)).rep
 // "10:00–12:00" si hay duración y no cruza la medianoche; si no, solo la hora
 const rangeOf = (event) => {
   if (!event.time) return event.period ?? null;
-  const end = toMinutes(event.time) + (event.duration ?? DEFAULT_DURATION);
-  return event.duration && end < 1440 ? `${event.time}–${toHHMM(end)}` : event.time;
+  if (!event.duration) return event.time;
+  const end = toMinutes(event.time) + event.duration;
+  return end < 1440 ? `${event.time}–${toHHMM(end)}` : event.time;
 };
 
 export function registerEventTools(server, userId, eventsService, context = {}) {

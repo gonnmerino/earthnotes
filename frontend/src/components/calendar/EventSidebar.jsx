@@ -125,6 +125,7 @@ export default function EventSidebar({form, mode, onChange, onSave, onEdit, onDe
           <label className="flex flex-col gap-2">
             <span className={sectionLabel}>{t("Duración")}</span>
             <select value={form.duration} onChange={(e) => onChange({duration: e.target.value})} className={input}>
+              <option value="">{t("Sin duración")}</option>
               {DURATION_OPTIONS.map((minutes) => (
                 <option key={minutes} value={minutes}>{durationLabel(minutes, t)}</option>
               ))}

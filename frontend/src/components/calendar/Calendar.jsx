@@ -20,7 +20,7 @@ const whenOf = (event) => event.time ?? event.period;
 const whenText = (event, t) => (event.time ? rangeOf(event.time, event.duration) : t(event.period));
 const sortKey = (event) => event.time ?? PERIOD_ORDER[event.period] ?? "99:99";
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
-const emptyForm = (date) => ({id: null, title: "", date, time: "", period: "", duration: "60"});
+const emptyForm = (date) => ({id: null, title: "", date, time: "", period: "", duration: ""});
 
 
 const MOBILE_QUERY = "(max-width: 767px)";
@@ -108,7 +108,7 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
 
   const changeForm = (changes) => setForm((prev) => ({...prev, ...changes}));
 
-  const formOf = (event) => ({id: event.id, title: event.title, date: event.date, time: event.time ?? "", period: event.period ?? "", duration: String(event.duration ?? 60)});
+  const formOf = (event) => ({id: event.id, title: event.title, date: event.date, time: event.time ?? "", period: event.period ?? "", duration: event.duration ? String(event.duration) : ""});
 
   const viewEvent = (event) => {
     setError(null);
@@ -161,7 +161,7 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
       title: form.title.trim(),
       date: form.date,
       time: form.time || null,
-      duration: form.time ? Number(form.duration) : null,
+      duration: form.time && form.duration ? Number(form.duration) : null,
       period: form.time ? null : form.period || null,
     };
     const res = await apiFetch(form.id ? `/events/${form.id}` : "/events", {

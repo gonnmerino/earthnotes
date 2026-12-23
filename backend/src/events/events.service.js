@@ -4,7 +4,7 @@ import { Between, IsNull } from 'typeorm';
 import { randomUUID } from 'crypto';
 import { EventEntity } from './event.entity';
 import { GoogleCalendarService } from './google-calendar/google-calendar.service';
-import { DEFAULT_DURATION, findFreeSlot, overlapping, toHHMM, toMinutes } from './events.time';
+import { findFreeSlot, overlapping, toHHMM, toMinutes } from './events.time';
 
 const publicEvent = (event) => ({
   id: event.id,
@@ -41,7 +41,7 @@ export class EventsService {
 
     // Eventos con hora que se pisan con este (antes de guardarlo)
     const overlaps = time
-      ? overlapping(await this.timedOn(userId, data.date), toMinutes(time), duration ?? DEFAULT_DURATION)
+      ? overlapping(await this.timedOn(userId, data.date), toMinutes(time), duration ?? 0)
       : [];
 
     const saved = await this.eventsRepository.save({
