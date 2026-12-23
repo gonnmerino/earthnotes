@@ -34,11 +34,12 @@ export default function NoteCard({note, index, layout, moving = false, onOpen, b
   const cardStyle = {height: "100%", animationDelay: ghost ? undefined : `${delay}ms`};
   const entry = rise && !ghost ? "animate-rise" : "";
   const open = (event) => onOpen(note, originOf(event));
-  const className = `${card} ${entry} ${state ? STATES[state] : ""} ${cover ? "bg-tint shadow-soft" : "bg-surface p-5 shadow-soft ring-1 ring-line"}`;
+  // Las portadas no se levantan: el hover cambia el tono de la imagen, no la posición de la tarjeta
+  const className = `${cover ? card.replace(" hover:-translate-y-1", "") : card} ${entry} ${state ? STATES[state] : ""} ${cover ? "bg-tint shadow-soft" : "bg-surface p-5 shadow-soft ring-1 ring-line"}`;
 
   const face = cover ? (
     <button type="button" data-note-id={note.id} onClick={open} onAnimationEnd={settle} aria-label={title} style={cardStyle} className={className}>
-      <img src={thumbSrc(cover.id)} alt="" loading="lazy" draggable={false} className="absolute inset-0 size-full object-cover transition-transform duration-800 ease-expo group-hover:scale-[1.05]"/>
+      <img src={thumbSrc(cover.id)} alt="" loading="lazy" draggable={false} className="absolute inset-0 size-full object-cover saturate-[0.82] brightness-[0.97] transition-[filter] duration-[1200ms] ease-[cubic-bezier(0.28,0.11,0.32,1)] group-hover:saturate-100 group-hover:brightness-100"/>
     </button>
   ) : (
     <button type="button" data-note-id={note.id} onClick={open} onAnimationEnd={settle} aria-label={title} style={cardStyle} className={className}>

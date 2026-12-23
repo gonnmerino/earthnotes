@@ -36,7 +36,7 @@ const STATE_TTL = '10m';
 // Ventana que se sincroniza: un mes hacia atrás y un año hacia adelante
 const PAST_DAYS = 30;
 const FUTURE_DAYS = 365;
-const SYNC_INTERVAL_MS = 10 * 60 * 1000;
+const SYNC_INTERVAL_MS = 2 * 60 * 1000;
 const TOKEN_MARGIN_MS = 60 * 1000;
 const FORM = { 'Content-Type': 'application/x-www-form-urlencoded' };
 
