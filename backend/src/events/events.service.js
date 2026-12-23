@@ -3,6 +3,7 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { Between, IsNull } from 'typeorm';
 import { randomUUID } from 'crypto';
 import { EventEntity } from './event.entity';
+import { GoogleCalendarService } from './google-calendar/google-calendar.service';
 
 const publicEvent = (event) => ({
   id: event.id,
@@ -13,10 +14,11 @@ const publicEvent = (event) => ({
 });
 
 @Injectable()
-@Dependencies(getRepositoryToken(EventEntity))
+@Dependencies(getRepositoryToken(EventEntity), GoogleCalendarService)
 export class EventsService {
-  constructor(eventsRepository) {
+  constructor(eventsRepository, googleCalendar) {
     this.eventsRepository = eventsRepository;
+    this.googleCalendar = googleCalendar;
   }
 
   async createEvent(userId, data, batchId = null) {
@@ -43,6 +45,7 @@ export class EventsService {
       batch_id: batchId,
       user: { id: userId },
     });
+    await this.googleCalendar.afterCreate(userId, saved);
     return { event: publicEvent(saved), duplicate: false };
   }
 
@@ -61,6 +64,7 @@ export class EventsService {
     if (result.affected === 0) throw new NotFoundException({ error: 'Evento no encontrado' });
 
     const event = await this.eventsRepository.findOne({ where: { id: eventId } });
+    await this.googleCalendar.afterUpdate(userId, event);
     return publicEvent(event);
   }
 
@@ -73,15 +77,22 @@ export class EventsService {
   }
 
   async removeEvent(userId, eventId) {
-    const result = await this.eventsRepository.delete({ id: eventId, user: { id: userId } });
-    if (result.affected === 0) throw new NotFoundException({ error: 'Evento no encontrado' });
+    const event = await this.eventsRepository.findOne({ where: { id: eventId, user: { id: userId } } });
+    if (!event) throw new NotFoundException({ error: 'Evento no encontrado' });
+
+    await this.googleCalendar.afterDelete(userId, event.google_event_id);
+    await this.eventsRepository.delete({ id: eventId, user: { id: userId } });
     return { delete: true };
   }
 
   async removeBatch(userId, batchId) {
-    const result = await this.eventsRepository.delete({ batch_id: batchId, user: { id: userId } });
-    if (result.affected === 0)
-      throw new NotFoundException({ error: 'No hay eventos para deshacer' });
+    const events = await this.eventsRepository.find({ where: { batch_id: batchId, user: { id: userId } } });
+    if (events.length === 0) throw new NotFoundException({ error: 'No hay eventos para deshacer' });
+
+    for (const event of events) {
+      await this.googleCalendar.afterDelete(userId, event.google_event_id);
+    }
+    await this.eventsRepository.delete({ batch_id: batchId, user: { id: userId } });
     return { ok: true };
   }
 }

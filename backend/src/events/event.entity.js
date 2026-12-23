@@ -10,6 +10,8 @@ export const EventEntity = new EntitySchema({
     time: { type: 'text', nullable: true },
     period: { type: 'text', nullable: true },
     batch_id: { type: 'text', nullable: true },
+    // Id del evento en Google Calendar, si está sincronizado
+    google_event_id: { type: 'text', nullable: true },
     created_at: { type: 'timestamptz', createDate: true },
   },
   relations: {

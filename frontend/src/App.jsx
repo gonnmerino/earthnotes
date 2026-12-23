@@ -71,6 +71,23 @@ export default function App() {
   const [composing, setComposing] = useState(false);
   const [focusNoteId, setFocusNoteId] = useState(null);
 
+  // Vuelta de Google Calendar: ?calendar=connected o ?calendar_error=<motivo>
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const connected = params.has("calendar")
+    const error = params.get("calendar_error")
+    if (!connected && !error) return
+    if (error) {
+      try {
+        sessionStorage.setItem("calendar-notice", error)
+      } catch {
+        // Sin almacenamiento: el error no se muestra, pero la app sigue funcionando
+      }
+    }
+    window.history.replaceState(null, "", window.location.pathname)
+    window.dispatchEvent(new Event("calendar:changed"))
+  }, [])
+
   useEffect(() => {
     const onKeyDown = (event) => {
       if (!event.ctrlKey || event.code !== "Space") return

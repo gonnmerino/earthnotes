@@ -77,6 +77,13 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
     };
   }, [from, to, reloadKey]);
 
+  // Google Calendar puede cambiar eventos desde Configuración: se vuelve a cargar el mes
+  useEffect(() => {
+    const reload = () => setReloadKey((key) => key + 1);
+    window.addEventListener("calendar:changed", reload);
+    return () => window.removeEventListener("calendar:changed", reload);
+  }, []);
+
   const eventsByDay = useMemo(() => {
     const map = new Map();
     for (const event of [...events].sort((a, b) => sortKey(a).localeCompare(sortKey(b)))) {

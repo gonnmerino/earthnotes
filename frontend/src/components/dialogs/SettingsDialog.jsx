@@ -4,12 +4,14 @@ import Icon from "../../ui/Icon.jsx";
 import McpSettings from "../mcp/McpSettings.jsx";
 import ProfileSettings from "./ProfileSettings.jsx";
 import LanguageSettings from "./LanguageSettings.jsx";
+import GoogleCalendarSettings from "./GoogleCalendarSettings.jsx";
 import {useI18n} from "../../i18n/useI18n.js";
 
 const TABS = [
   {id: "profile", label: "Perfil", icon: "user", Panel: ProfileSettings},
   {id: "language", label: "Idioma", icon: "globe", Panel: LanguageSettings},
   {id: "connections", label: "Conexiones", icon: "link", Panel: McpSettings},
+  {id: "calendar", label: "Calendario", icon: "calendar", Panel: GoogleCalendarSettings},
 ];
 
 export default function SettingsDialog({open, onClose}) {
