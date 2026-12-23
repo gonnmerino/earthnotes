@@ -5,6 +5,7 @@ import ConfirmDialog from "../dialogs/ConfirmDialog.jsx";
 import EventSidebar from "./EventSidebar.jsx";
 import Icon from "../../ui/Icon.jsx";
 import TopBar from "../shell/TopBar.jsx";
+import {rangeOf} from "../../utils/eventTime.js";
 import {useI18n} from "../../i18n/useI18n.js";
 
 const MAX_VISIBLE = 3;
@@ -16,10 +17,10 @@ const pad = (value) => String(value).padStart(2, "0");
 const toKey = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 const firstOfMonth = (date) => new Date(date.getFullYear(), date.getMonth(), 1);
 const whenOf = (event) => event.time ?? event.period;
-const whenText = (event, t) => event.time ?? t(event.period);
+const whenText = (event, t) => (event.time ? rangeOf(event.time, event.duration) : t(event.period));
 const sortKey = (event) => event.time ?? PERIOD_ORDER[event.period] ?? "99:99";
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
-const emptyForm = (date) => ({id: null, title: "", date, time: "", period: ""});
+const emptyForm = (date) => ({id: null, title: "", date, time: "", period: "", duration: "60"});
 
 
 const MOBILE_QUERY = "(max-width: 767px)";
@@ -107,7 +108,7 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
 
   const changeForm = (changes) => setForm((prev) => ({...prev, ...changes}));
 
-  const formOf = (event) => ({id: event.id, title: event.title, date: event.date, time: event.time ?? "", period: event.period ?? ""});
+  const formOf = (event) => ({id: event.id, title: event.title, date: event.date, time: event.time ?? "", period: event.period ?? "", duration: String(event.duration ?? 60)});
 
   const viewEvent = (event) => {
     setError(null);
@@ -160,6 +161,7 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
       title: form.title.trim(),
       date: form.date,
       time: form.time || null,
+      duration: form.time ? Number(form.duration) : null,
       period: form.time ? null : form.period || null,
     };
     const res = await apiFetch(form.id ? `/events/${form.id}` : "/events", {

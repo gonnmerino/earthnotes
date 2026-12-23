@@ -7,7 +7,7 @@ import {
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { Between, IsNull, Not } from 'typeorm';
+import { Between, In, IsNull, Not } from 'typeorm';
 import { randomUUID } from 'crypto';
 import { EventEntity } from '../event.entity';
 import { GoogleCalendarLinkEntity } from './google-calendar-link.entity';
@@ -22,8 +22,14 @@ import {
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const REVOKE_URL = 'https://oauth2.googleapis.com/revoke';
-const EVENTS_URL = 'https://www.googleapis.com/calendar/v3/calendars/primary/events';
+const CALENDARS_URL = 'https://www.googleapis.com/calendar/v3/calendars';
 const SCOPE = 'https://www.googleapis.com/auth/calendar.events';
+
+// Calendario principal del usuario: se lee y se escribe
+const PRIMARY = 'primary';
+// Calendario de feriados que Google suscribe para Argentina: solo lectura.
+// Se puede cambiar con GOOGLE_HOLIDAY_CALENDAR_ID (vacío lo desactiva).
+const DEFAULT_HOLIDAY_CALENDAR = 'es.ar#holiday@group.v.calendar.google.com';
 
 const STATE_PURPOSE = 'google-calendar';
 const STATE_TTL = '10m';
@@ -34,7 +40,7 @@ const SYNC_INTERVAL_MS = 10 * 60 * 1000;
 const TOKEN_MARGIN_MS = 60 * 1000;
 const FORM = { 'Content-Type': 'application/x-www-form-urlencoded' };
 
-// Respuesta de Google cuando el evento ya no existe
+// Respuesta de Google cuando el evento o el calendario no existe
 const MISSING = Symbol('missing');
 
 const logger = new Logger('GoogleCalendar');
@@ -46,6 +52,14 @@ export class GoogleCalendarError extends Error {
     this.code = code;
   }
 }
+
+const calendarOf = (row) => row.google_calendar_id ?? PRIMARY;
+const isWritable = (row) => calendarOf(row) === PRIMARY;
+
+const readOnlyCalendars = () => {
+  const id = process.env.GOOGLE_HOLIDAY_CALENDAR_ID ?? DEFAULT_HOLIDAY_CALENDAR;
+  return id ? [id] : [];
+};
 
 @Injectable()
 @Dependencies(
@@ -185,10 +199,14 @@ export class GoogleCalendarService {
       }
       await this.linksRepository.delete({ id: link.id });
     }
-    // Los eventos quedan en Earthnotes, pero dejan de estar ligados a Google
+    // Los feriados importados (solo lectura) se borran; los eventos propios quedan en Earthnotes
+    await this.eventsRepository.delete({
+      user: { id: userId },
+      google_calendar_id: Not(In([PRIMARY])),
+    });
     await this.eventsRepository.update(
       { user: { id: userId }, google_event_id: Not(IsNull()) },
-      { google_event_id: null },
+      { google_event_id: null, google_calendar_id: null },
     );
     this.tokenCache.delete(userId);
     return { connected: false };
@@ -201,6 +219,8 @@ export class GoogleCalendarService {
   }
 
   async afterUpdate(userId, event) {
+    // Los feriados son de solo lectura: el cambio queda local hasta la próxima sincronización
+    if (!isWritable(event)) return;
     await this.attempt('editar', userId, async () => {
       const token = await this.accessTokenFor(userId);
       if (!token) return;
@@ -215,11 +235,11 @@ export class GoogleCalendarService {
     });
   }
 
-  async afterDelete(userId, googleEventId) {
-    if (!googleEventId) return;
+  async afterDelete(userId, event) {
+    if (!event.google_event_id || !isWritable(event)) return;
     await this.attempt('borrar', userId, async () => {
       const token = await this.accessTokenFor(userId);
-      if (token) await this.api(token, { method: 'DELETE', id: googleEventId });
+      if (token) await this.api(token, { method: 'DELETE', id: event.google_event_id });
     });
   }
 
@@ -291,8 +311,73 @@ export class GoogleCalendarService {
     return pushed;
   }
 
-  // Trae los eventos de Google de la ventana y los refleja en Earthnotes
-  async pullWindow(userId, token, { from, to }, pushedIds) {
+  // Trae los eventos de cada calendario de la ventana y los refleja en Earthnotes
+  async pullWindow(userId, token, window, pushedIds) {
+    // Eventos ya vinculados a Google, indexados por calendario + id de evento
+    const linked = await this.eventsRepository.find({
+      where: { user: { id: userId }, google_event_id: Not(IsNull()), date: Between(window.from, window.to) },
+    });
+    const byKey = new Map();
+    for (const row of linked) {
+      const key = `${calendarOf(row)}|${row.google_event_id}`;
+      if (byKey.has(key)) {
+        // Duplicado: puede quedar si una creación local se cruzó con una sincronización
+        await this.eventsRepository.delete({ id: row.id });
+      } else {
+        byKey.set(key, row);
+      }
+    }
+
+    for (const calendarId of [PRIMARY, ...readOnlyCalendars()]) {
+      const items = await this.listEvents(token, calendarId, window);
+      if (items === MISSING) {
+        if (calendarId === PRIMARY) throw new Error('No se encontró el calendario principal');
+        // Si el calendario no está disponible no se borra nada de lo que ya estaba
+        logger.warn(`El calendario ${calendarId} no está disponible para este usuario`);
+        continue;
+      }
+
+      // Solo se llega acá si la descarga completa salió bien; así no se borra nada por un error de red
+      const seen = new Set();
+      for (const item of items) {
+        if (item.status === 'cancelled') continue;
+        const fields = googleToLocal(item, this.timeZone);
+        if (!fields) continue;
+
+        const key = `${calendarId}|${fields.google_event_id}`;
+        seen.add(key);
+        const row = byKey.get(key);
+        if (row) {
+          await this.eventsRepository.update({ id: row.id }, {
+            title: fields.title,
+            date: fields.date,
+            time: fields.time,
+            period: fields.period,
+            duration_min: fields.duration_min,
+          });
+        } else {
+          const saved = await this.eventsRepository.save({
+            id: randomUUID(),
+            user: { id: userId },
+            ...fields,
+            google_calendar_id: calendarId,
+          });
+          byKey.set(key, saved);
+        }
+      }
+
+      // Eventos de este calendario que ya no existen allá (borrados o fuera de la ventana)
+      for (const [key, row] of [...byKey]) {
+        if (!key.startsWith(`${calendarId}|`) || seen.has(key)) continue;
+        if (calendarId === PRIMARY && pushedIds.has(row.google_event_id)) continue;
+        await this.eventsRepository.delete({ id: row.id });
+        byKey.delete(key);
+      }
+    }
+  }
+
+  // Lista todos los eventos de un calendario dentro de la ventana (con paginación)
+  async listEvents(token, calendarId, { from, to }) {
     const items = [];
     let pageToken;
     do {
@@ -303,48 +388,12 @@ export class GoogleCalendarService {
         maxResults: '2500',
       };
       if (pageToken) query.pageToken = pageToken;
-      const page = await this.api(token, { query });
+      const page = await this.api(token, { calendarId, query });
+      if (page === MISSING) return MISSING;
       items.push(...(page.items ?? []));
       pageToken = page.nextPageToken;
     } while (pageToken);
-
-    // Solo se llega acá si la descarga completa salió bien; así no se borra nada por un error de red
-    const remoteIds = new Set();
-    for (const item of items) {
-      if (item.status === 'cancelled') continue;
-      const fields = googleToLocal(item, this.timeZone);
-      if (!fields) continue;
-      remoteIds.add(fields.google_event_id);
-
-      const existing = await this.eventsRepository.findOne({
-        where: { user: { id: userId }, google_event_id: fields.google_event_id },
-      });
-      if (existing) {
-        await this.eventsRepository.update({ id: existing.id }, {
-          title: fields.title,
-          date: fields.date,
-          time: fields.time,
-          period: fields.period,
-        });
-      } else {
-        await this.eventsRepository.save({ id: randomUUID(), user: { id: userId }, ...fields });
-      }
-    }
-
-    // Eventos ligados a Google que ya no existen allá (borrados o fuera de la ventana),
-    // y duplicados que pueden quedar si una creación local se cruzó con esta sincronización
-    const linked = await this.eventsRepository.find({
-      where: { user: { id: userId }, google_event_id: Not(IsNull()), date: Between(from, to) },
-    });
-    const kept = new Set();
-    for (const row of linked) {
-      const gone = !remoteIds.has(row.google_event_id) && !pushedIds.has(row.google_event_id);
-      if (gone || kept.has(row.google_event_id)) {
-        await this.eventsRepository.delete({ id: row.id });
-      } else {
-        kept.add(row.google_event_id);
-      }
-    }
+    return items;
   }
 
   async pushNew(userId, event) {
@@ -355,7 +404,10 @@ export class GoogleCalendarService {
 
   async createRemote(token, userId, event) {
     const created = await this.api(token, { method: 'POST', body: localToGoogle(event, this.timeZone) });
-    await this.eventsRepository.update({ id: event.id }, { google_event_id: created.id });
+    await this.eventsRepository.update(
+      { id: event.id },
+      { google_event_id: created.id, google_calendar_id: PRIMARY },
+    );
     return created.id;
   }
 
@@ -415,8 +467,9 @@ export class GoogleCalendarService {
     return data;
   }
 
-  async api(token, { method = 'GET', id = '', query, body } = {}) {
-    const url = new URL(id ? `${EVENTS_URL}/${encodeURIComponent(id)}` : EVENTS_URL);
+  async api(token, { calendarId = PRIMARY, method = 'GET', id = '', query, body } = {}) {
+    const base = `${CALENDARS_URL}/${encodeURIComponent(calendarId)}/events`;
+    const url = new URL(id ? `${base}/${encodeURIComponent(id)}` : base);
     if (query) url.search = new URLSearchParams(query).toString();
     const res = await fetch(url, {
       method,

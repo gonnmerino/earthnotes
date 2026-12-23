@@ -4,6 +4,7 @@ import { Between, IsNull } from 'typeorm';
 import { randomUUID } from 'crypto';
 import { EventEntity } from './event.entity';
 import { GoogleCalendarService } from './google-calendar/google-calendar.service';
+import { DEFAULT_DURATION, findFreeSlot, overlapping, toHHMM, toMinutes } from './events.time';
 
 const publicEvent = (event) => ({
   id: event.id,
@@ -11,6 +12,7 @@ const publicEvent = (event) => ({
   date: event.date,
   time: event.time,
   period: event.period,
+  duration: event.duration_min ?? null,
 });
 
 @Injectable()
@@ -24,6 +26,7 @@ export class EventsService {
   async createEvent(userId, data, batchId = null) {
     const time = data.time ?? null;
     const period = time ? null : (data.period ?? null);
+    const duration = time ? (data.duration ?? null) : null;
 
     const existing = await this.eventsRepository.findOne({
       where: {
@@ -34,7 +37,12 @@ export class EventsService {
         period: period ?? IsNull(),
       },
     });
-    if (existing) return { event: publicEvent(existing), duplicate: true };
+    if (existing) return { event: publicEvent(existing), duplicate: true, overlaps: [] };
+
+    // Eventos con hora que se pisan con este (antes de guardarlo)
+    const overlaps = time
+      ? overlapping(await this.timedOn(userId, data.date), toMinutes(time), duration ?? DEFAULT_DURATION)
+      : [];
 
     const saved = await this.eventsRepository.save({
       id: randomUUID(),
@@ -42,11 +50,12 @@ export class EventsService {
       date: data.date,
       time,
       period,
+      duration_min: duration,
       batch_id: batchId,
       user: { id: userId },
     });
     await this.googleCalendar.afterCreate(userId, saved);
-    return { event: publicEvent(saved), duplicate: false };
+    return { event: publicEvent(saved), duplicate: false, overlaps: overlaps.map(publicEvent) };
   }
 
   async updateEvent(userId, eventId, data) {
@@ -58,6 +67,7 @@ export class EventsService {
         date: data.date,
         time,
         period: time ? null : (data.period ?? null),
+        duration_min: time ? (data.duration ?? null) : null,
         batch_id: null,
       },
     );
@@ -76,11 +86,27 @@ export class EventsService {
     return events.map(publicEvent);
   }
 
+  // Primer horario libre de esa fecha donde entra la duración pedida, a partir de `from` (HH:MM)
+  async freeTime(userId, { date, duration, from }) {
+    const slot = findFreeSlot(
+      await this.timedOn(userId, date),
+      duration,
+      from ? toMinutes(from) : 0,
+    );
+    return slot === null ? null : toHHMM(slot);
+  }
+
+  async timedOn(userId, date) {
+    return this.eventsRepository.find({
+      where: { user: { id: userId }, date, time: Between('00:00', '23:59') },
+    });
+  }
+
   async removeEvent(userId, eventId) {
     const event = await this.eventsRepository.findOne({ where: { id: eventId, user: { id: userId } } });
     if (!event) throw new NotFoundException({ error: 'Evento no encontrado' });
 
-    await this.googleCalendar.afterDelete(userId, event.google_event_id);
+    await this.googleCalendar.afterDelete(userId, event);
     await this.eventsRepository.delete({ id: eventId, user: { id: userId } });
     return { delete: true };
   }
@@ -90,7 +116,7 @@ export class EventsService {
     if (events.length === 0) throw new NotFoundException({ error: 'No hay eventos para deshacer' });
 
     for (const event of events) {
-      await this.googleCalendar.afterDelete(userId, event.google_event_id);
+      await this.googleCalendar.afterDelete(userId, event);
     }
     await this.eventsRepository.delete({ batch_id: batchId, user: { id: userId } });
     return { ok: true };

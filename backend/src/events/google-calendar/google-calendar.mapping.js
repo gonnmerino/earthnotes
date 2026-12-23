@@ -48,7 +48,7 @@ export const todayIn = (timeZone) => localParts(Date.now(), timeZone).date;
 export function localToGoogle(event, timeZone) {
   const summary = event.title;
   if (event.time) {
-    const end = shiftTime(event.date, event.time, DEFAULT_DURATION_MIN);
+    const end = shiftTime(event.date, event.time, event.duration_min ?? DEFAULT_DURATION_MIN);
     return {
       summary,
       start: { dateTime: `${event.date}T${event.time}:00`, timeZone },
@@ -71,15 +71,23 @@ export function localToGoogle(event, timeZone) {
   };
 }
 
+// Duración en minutos entre inicio y fin de un evento de Google, redondeada a 15 min (null si no aplica)
+function durationOf(item) {
+  if (!item.start?.dateTime || !item.end?.dateTime) return null;
+  const minutes = Math.round((Date.parse(item.end.dateTime) - Date.parse(item.start.dateTime)) / 60000);
+  if (minutes <= 0) return null;
+  return Math.min(1440, Math.ceil(minutes / 15) * 15);
+}
+
 // Devuelve los campos locales de un evento de Google, o null si no corresponde importarlo
 export function googleToLocal(item, timeZone) {
   const title = (item.summary || 'Sin título').trim().slice(0, 200) || 'Sin título';
   if (item.start?.date) {
-    return { google_event_id: item.id, title, date: item.start.date, time: null, period: null };
+    return { google_event_id: item.id, title, date: item.start.date, time: null, period: null, duration_min: null };
   }
   if (item.start?.dateTime) {
     const { date, time } = localParts(item.start.dateTime, timeZone);
-    return { google_event_id: item.id, title, date, time, period: null };
+    return { google_event_id: item.id, title, date, time, period: null, duration_min: durationOf(item) };
   }
   return null;
 }

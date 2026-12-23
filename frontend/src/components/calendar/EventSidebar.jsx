@@ -2,6 +2,7 @@ import {useEffect, useMemo, useRef} from "react";
 import {btnDanger, btnPrimary, btnSoft, dialogTitle, glass, input, modal, sectionLabel} from "../../utils/menuStyles.js";
 import Icon from "../../ui/Icon.jsx";
 import {useI18n} from "../../i18n/useI18n.js";
+import {DURATION_OPTIONS, durationLabel, rangeOf} from "../../utils/eventTime.js";
 
 const PERIODS = ["mañana", "tarde", "noche"];
 
@@ -23,7 +24,7 @@ const distanceOf = (key, t) => {
 };
 
 const timeOf = (form, t) => {
-  if (form.time) return t("{time} hs", {time: form.time});
+  if (form.time) return t("{time} hs", {time: rangeOf(form.time, form.duration)});
   if (form.period) return t(PERIOD_PHRASES[form.period] ?? form.period);
   return t("Todo el día");
 };
@@ -119,6 +120,17 @@ export default function EventSidebar({form, mode, onChange, onSave, onEdit, onDe
             className={input}
           />
         </label>
+
+        {form.time && (
+          <label className="flex flex-col gap-2">
+            <span className={sectionLabel}>{t("Duración")}</span>
+            <select value={form.duration} onChange={(e) => onChange({duration: e.target.value})} className={input}>
+              {DURATION_OPTIONS.map((minutes) => (
+                <option key={minutes} value={minutes}>{durationLabel(minutes, t)}</option>
+              ))}
+            </select>
+          </label>
+        )}
 
         <div className="flex flex-col gap-2">
           <span className={sectionLabel}>{t("Momento del día")}</span>
