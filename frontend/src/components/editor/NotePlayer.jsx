@@ -38,6 +38,18 @@ export default function NotePlayer({noteId, artist, settled = true}) {
     return () => document.removeEventListener("scroll", onScroll, {capture: true});
   }, []);
 
+  // Al minimizar la app o cambiar de pestaña se pausa; al volver queda en pausa hasta que el usuario le dé play
+  useEffect(() => {
+    const onVisibility = () => {
+      if (!document.hidden) return;
+      clearInterval(fadeRef.current);
+      audioRef.current?.pause();
+      setPlaying(false);
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
   const fade = (from, to, ms, done) => {
     clearInterval(fadeRef.current);
     const audio = audioRef.current;
