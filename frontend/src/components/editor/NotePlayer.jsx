@@ -112,7 +112,7 @@ export default function NotePlayer({noteId, artist, settled = true}) {
   return (
     // Fila compacta debajo del título; en pantallas muy anchas se convierte en un recuadro fijo a la derecha.
     // Posición igual a la barra superior: borde derecho = px-6 (24px) y separación con los botones = gap-2 (8px) bajo su borde (barra h-16, botones h-11 centrados: bottom 54px)
-    <div className={`print:hidden flex items-center gap-3 rounded-ui bg-tint p-2 pr-3 2xl:transition-opacity 2xl:duration-500 ${settled ? "" : "2xl:opacity-0"} 2xl:fixed 2xl:right-6 2xl:top-[62px] 2xl:w-[16.5rem] 2xl:flex-col 2xl:items-stretch 2xl:gap-3 2xl:overflow-hidden 2xl:p-0`}>
+    <div className={`print:hidden flex items-center gap-3 rounded-ui bg-tint p-2 pr-3 transition-opacity duration-500 ${settled ? "" : "opacity-0"} max-lg:fixed max-lg:inset-x-3 max-lg:bottom-[calc(6.5rem+env(safe-area-inset-bottom))] max-lg:z-20 max-lg:mx-auto max-lg:max-w-[41.5rem] max-lg:bg-surface max-lg:shadow-lift max-lg:ring-1 max-lg:ring-line 2xl:fixed 2xl:right-6 2xl:top-[62px] 2xl:w-[16.5rem] 2xl:flex-col 2xl:items-stretch 2xl:gap-3 2xl:overflow-hidden 2xl:p-0`}>
       {track?.artwork ? (
         <img src={track.artwork} alt="" className="size-10 shrink-0 rounded-ui object-cover 2xl:size-auto 2xl:aspect-square 2xl:w-full 2xl:rounded-t-ui 2xl:rounded-b-none"/>
       ) : (
