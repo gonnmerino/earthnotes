@@ -13,6 +13,9 @@ export default function NotePlayer({noteId, artist, settled = true}) {
   const audioRef = useRef(null);
   const fadeRef = useRef(0);
   const trackRef = useRef(null);
+  // Cada vez que cambia la nota o el artista (y al desmontar) se invalida la sesión anterior:
+  // una búsqueda que llega tarde no debe crear un audio que nadie puede pausar
+  const sessionRef = useRef(0);
   const [track, setTrack] = useState(null);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState("");
@@ -36,12 +39,16 @@ export default function NotePlayer({noteId, artist, settled = true}) {
     }, FADE_STEP_MS);
   };
 
-  const start = async () => {
+  const start = async (session) => {
     const audio = audioRef.current;
     if (!audio) return;
     audio.volume = 0;
     try {
       await audio.play();
+      if (session !== sessionRef.current) {
+        audio.pause();
+        return;
+      }
       setPlaying(true);
       fade(0, VOLUME, FADE_IN_MS);
     } catch {
@@ -50,32 +57,37 @@ export default function NotePlayer({noteId, artist, settled = true}) {
     }
   };
 
-  const loadTrack = async () => {
+  const loadTrack = async (session) => {
+    const current = () => session === sessionRef.current;
     const exclude = trackRef.current?.id ?? "";
     const params = new URLSearchParams({artist: artist.name, exclude});
     const res = await apiFetch(`/music/random?${params}`);
+    if (!current()) return;
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setError(data.error ?? t("No se pudo cargar la música"));
+      if (current()) setError(data.error ?? t("No se pudo cargar la música"));
       return;
     }
     const next = await res.json();
+    if (!current()) return;
     setError("");
     trackRef.current = next;
     setTrack(next);
     audioRef.current?.pause();
     const audio = new Audio(next.preview);
-    audio.onended = () => loadTrack();
+    audio.onended = () => loadTrack(session);
     audioRef.current = audio;
-    await start();
+    await start(session);
   };
 
   // Al cambiar de nota o de artista: se apaga suave lo que suena y se busca otra canción
   useEffect(() => {
     if (!artist) return undefined;
+    const session = ++sessionRef.current;
     trackRef.current = null;
-    loadTrack();
+    loadTrack(session);
     return () => {
+      sessionRef.current++;
       const audio = audioRef.current;
       fade(audio?.volume ?? 0, 0, FADE_OUT_MS, () => audio?.pause());
       audioRef.current = null;
@@ -93,7 +105,7 @@ export default function NotePlayer({noteId, artist, settled = true}) {
       fade(audio.volume, 0, 300, () => audio.pause());
       setPlaying(false);
     } else {
-      start();
+      start(sessionRef.current);
     }
   };
 
