@@ -32,6 +32,18 @@ const saveSidebarPref = (open) => {
   }
 }
 
+// Orden que eligió el usuario al arrastrar las notas: vive en la base de datos, así es el mismo en todos sus dispositivos
+async function fetchOrder() {
+  try {
+    const res = await apiFetch("/notes/order")
+    if (!res.ok) return null
+    const {ids} = await res.json()
+    return Array.isArray(ids) ? ids : null
+  } catch {
+    return null
+  }
+}
+
 async function fetchNotes() {
   const res = await apiFetch("/notes")
   if (!res.ok) return null
@@ -51,6 +63,13 @@ export default function App() {
   const [booted, setBooted] = useState(false);
   const [notes, setNotes] = useState([]);
   const [order, setOrder] = useState([]);
+  const changeOrder = useCallback((ids) => {
+    setOrder(ids)
+    apiFetch("/notes/order", {
+      method: "PUT",
+      body: JSON.stringify({ids}),
+    }).catch(() => {})
+  }, []);
   const [noteToDelete, setNoteToDelete] = useState(null);
   const [noteToLeave, setNoteToLeave] = useState(null);
   const [requestSent, setRequestSent] = useState(false);
@@ -89,9 +108,10 @@ export default function App() {
   }, [])
 
   const loadNotes = useCallback(async () => {
-    const fresh = await fetchNotes()
+    const [fresh, saved] = await Promise.all([fetchNotes(), fetchOrder()])
     if (!fresh) return
     setNotes(fresh)
+    if (saved) setOrder(saved)
     setNotesLoaded(true)
   }, [])
 
@@ -335,7 +355,7 @@ export default function App() {
         ) : calendarOpen ? (
           <Calendar sidebarOpen={sidebarOpen} onOpenSidebar={openSidebar}/>
         ) : (
-          <Home onComposing={setComposing} sidebarOpen={sidebarOpen} onOpenSidebar={openSidebar} notes={notes} order={order} onOrderChange={setOrder} togglePinned={togglePinned} onDelete={setNoteToDelete} onLeave={setNoteToLeave} result={chatResult} onResult={setChatResult} onNotesChanged={loadNotes} onOpenNote={handleActiveNote} onOpenCalendar={openCalendar}/>
+          <Home onComposing={setComposing} sidebarOpen={sidebarOpen} onOpenSidebar={openSidebar} notes={notes} order={order} onOrderChange={changeOrder} togglePinned={togglePinned} onDelete={setNoteToDelete} onLeave={setNoteToLeave} result={chatResult} onResult={setChatResult} onNotesChanged={loadNotes} onOpenNote={handleActiveNote} onOpenCalendar={openCalendar}/>
         )}
         <Dock visible={!sidebarOpen && !composing} view={view} notes={notes} activeId={activeNote} onOpenSidebar={openSidebar} onHome={goHome} onCalendar={openCalendar} onAdmin={openAdmin} onSearch={openSearch} onNewNote={handleNewNote} onSelect={handleActiveNote} onRestore={restoreNote} togglePinned={togglePinned}/>
       </div>
