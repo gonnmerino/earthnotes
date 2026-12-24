@@ -84,7 +84,7 @@ export default function Composer({onResult, onNotesChanged, onFocusChange}) {
 
   return (
     <>
-      <section className="relative flex flex-col gap-1 rounded-ui bg-surface p-3 shadow-soft ring-1 ring-line transition-all duration-500 ease-expo focus-within:shadow-lift focus-within:ring-ink/10 max-lg:flex-row max-lg:items-end max-lg:gap-2 max-lg:p-2 max-lg:shadow-lift">
+      <section className="relative flex flex-col gap-1 rounded-ui bg-surface p-3 shadow-soft ring-1 ring-line transition-all duration-500 ease-expo focus-within:shadow-lift focus-within:ring-ink/10 max-lg:flex-row max-lg:items-center max-lg:gap-2 max-lg:p-2 max-lg:shadow-lift">
         <textarea
           ref={inputRef}
           rows={1}
