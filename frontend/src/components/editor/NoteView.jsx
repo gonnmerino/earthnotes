@@ -12,7 +12,7 @@ import ArtistPicker from "./ArtistPicker.jsx";
 import NotePlayer from "./NotePlayer.jsx";
 import {useI18n} from "../../i18n/useI18n.js";
 
-function NoteEditor({note, changeName, changeContent, changeDescription, changeCover, changeArtist, saveTitle, onPersistedChange, focusEditor}) {
+function NoteEditor({note, changeName, changeContent, changeDescription, changeCover, changeArtist, saveTitle, onPersistedChange, focusEditor, playerSettled}) {
   const {t} = useI18n();
   const [ydoc] = useState(() => new Y.Doc());
   const titleText = ydoc.getText("title");
@@ -69,7 +69,7 @@ function NoteEditor({note, changeName, changeContent, changeDescription, changeC
               onChange={(e) => changeDescription(note.id, e.target.value)}
             />
             <div className="print:hidden">{isOwner && <ArtistPicker note={note} onChange={changeArtist}/>}</div>
-            <NotePlayer noteId={note.id} artist={note.artist}/>
+            <NotePlayer noteId={note.id} artist={note.artist} settled={playerSettled}/>
           </div>
         </div>
       </header>
@@ -101,7 +101,7 @@ export default function NoteView({sidebarOpen, onOpenSidebar, currentNote, focus
   const isOwner = !currentNote.shared_role;
   const [persisted, setPersisted] = useState(true);
   const [collabOpen, setCollabOpen] = useState(false);
-  const [rise, setRise] = useState(() => !isTransitioning());
+  const [rise, setRise] = useState(() => !isTransitioning() && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const saveState = saveStatus === "error" ? "error" : saveStatus === "saving" || !persisted ? "saving" : "saved";
   const saveLabel = SAVE_LABELS[saveState];
 
@@ -181,7 +181,7 @@ export default function NoteView({sidebarOpen, onOpenSidebar, currentNote, focus
       <main className={`flex-1 overflow-y-auto print:overflow-visible ${centerNote(sidebarOpen)}`}>
         {/* Al terminar la entrada se quita la animación: mientras exista, el artículo crea un contexto propio y el reproductor fijo de la derecha no se ubica en la pantalla */}
         <article onAnimationEnd={(event) => event.target === event.currentTarget && setRise(false)} className={`mx-auto w-full max-w-[42.5rem] ${rise ? "animate-rise" : ""} px-6 pb-32 pt-4 print:animate-none print:pb-[20mm] print:pt-[8mm] print:[box-decoration-break:clone] print:[-webkit-box-decoration-break:clone]`}>
-          <NoteEditor key={currentNote.id} note={currentNote} changeName={changeName} changeContent={changeContent} changeDescription={changeDescription} changeCover={changeCover} changeArtist={changeArtist} saveTitle={saveTitle} onPersistedChange={setPersisted} focusEditor={focusEditor}/>
+          <NoteEditor key={currentNote.id} note={currentNote} changeName={changeName} changeContent={changeContent} changeDescription={changeDescription} changeCover={changeCover} changeArtist={changeArtist} saveTitle={saveTitle} onPersistedChange={setPersisted} focusEditor={focusEditor} playerSettled={!rise}/>
         </article>
       </main>
     </div>

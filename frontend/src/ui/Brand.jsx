@@ -8,7 +8,8 @@ export default function Brand({alwaysName = false}) {
           <path d={brand.markPath}/>
         </svg>
       </span>
-      <p className={`text-base font-extrabold tracking-tight text-ink ${alwaysName ? "" : "max-sm:hidden"}`}>{brand.name}</p>
+      {/* El nombre tiene el mismo tamaño que el logo (36 px, como la caja h-9) */}
+      <p className={`flex h-9 items-center text-[2.75rem] font-extrabold leading-none tracking-tight text-ink ${alwaysName ? "" : "max-sm:hidden"}`}>{brand.name}</p>
     </div>
   );
 }

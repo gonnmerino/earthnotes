@@ -3,12 +3,12 @@ import {apiFetch} from "../../utils/client.js";
 import {useI18n} from "../../i18n/useI18n.js";
 
 const VOLUME = 0.5;
-const FADE_IN_MS = 1500;
+const FADE_IN_MS = 4500;
 const FADE_OUT_MS = 800;
 const FADE_STEP_MS = 50;
 
 // Reproductor de una canción aleatoria del artista de la nota (previews de 30 s de iTunes)
-export default function NotePlayer({noteId, artist}) {
+export default function NotePlayer({noteId, artist, settled = true}) {
   const {t} = useI18n();
   const audioRef = useRef(null);
   const fadeRef = useRef(0);
@@ -25,7 +25,10 @@ export default function NotePlayer({noteId, artist}) {
     let step = 0;
     fadeRef.current = setInterval(() => {
       step += 1;
-      audio.volume = Math.max(0, Math.min(1, from + ((to - from) * step) / steps));
+      // Curva suave (smoothstep): arranca y termina despacio, sin saltos audibles
+      const progress = step / steps;
+      const eased = progress * progress * (3 - 2 * progress);
+      audio.volume = Math.max(0, Math.min(1, from + (to - from) * eased));
       if (step >= steps) {
         clearInterval(fadeRef.current);
         done?.();
@@ -97,17 +100,17 @@ export default function NotePlayer({noteId, artist}) {
   return (
     // Fila compacta debajo del título; en pantallas muy anchas se convierte en un recuadro fijo a la derecha.
     // Posición igual a la barra superior: borde derecho = px-6 (24px) y separación con los botones = gap-2 (8px) bajo su borde (barra h-16, botones h-11 centrados: bottom 54px)
-    <div className="print:hidden flex items-center gap-3 rounded-ui bg-tint p-2 pr-3 2xl:fixed 2xl:right-6 2xl:top-[62px] 2xl:w-56 2xl:flex-col 2xl:items-stretch 2xl:gap-3 2xl:p-3">
+    <div className={`print:hidden flex items-center gap-3 rounded-ui bg-tint p-2 pr-3 2xl:transition-opacity 2xl:duration-500 ${settled ? "" : "2xl:opacity-0"} 2xl:fixed 2xl:right-6 2xl:top-[62px] 2xl:w-[16.5rem] 2xl:flex-col 2xl:items-stretch 2xl:gap-3 2xl:overflow-hidden 2xl:p-0`}>
       {track?.artwork ? (
-        <img src={track.artwork} alt="" className="size-10 shrink-0 rounded-ui object-cover 2xl:size-auto 2xl:aspect-square 2xl:w-full"/>
+        <img src={track.artwork} alt="" className="size-10 shrink-0 rounded-ui object-cover 2xl:size-auto 2xl:aspect-square 2xl:w-full 2xl:rounded-t-ui 2xl:rounded-b-none"/>
       ) : (
-        <span className="size-10 shrink-0 rounded-ui bg-line 2xl:size-auto 2xl:aspect-square 2xl:w-full"/>
+        <span className="size-10 shrink-0 rounded-ui bg-line 2xl:size-auto 2xl:aspect-square 2xl:w-full 2xl:rounded-t-ui 2xl:rounded-b-none"/>
       )}
-      <div className="min-w-0 flex-1 2xl:flex-none">
+      <div className="min-w-0 flex-1 2xl:flex-none 2xl:px-3 2xl:pt-1">
         <p className="truncate text-sm font-bold text-ink">{error || track?.title || artist.name}</p>
         <p className="truncate text-xs text-ink-faint">{artist.name} · {t("Vista previa de iTunes")}</p>
       </div>
-      <div className="flex items-center gap-3 2xl:justify-between">
+      <div className="flex items-center gap-3 2xl:justify-between 2xl:px-3 2xl:pb-3">
         <button type="button" onClick={toggle} disabled={!track} aria-label={playing ? t("Pausar") : t("Reproducir")} className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-ink text-sm text-on-ink disabled:opacity-40">
           {playing ? "❚❚" : "▶"}
         </button>
