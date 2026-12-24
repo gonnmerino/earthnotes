@@ -32,16 +32,6 @@ const saveSidebarPref = (open) => {
   }
 }
 
-// Orden al azar de las notas: cambia cada vez que se entra a la app, como el inicio de Pinterest
-function shuffled(ids) {
-  const result = [...ids]
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]]
-  }
-  return result
-}
-
 async function fetchNotes() {
   const res = await apiFetch("/notes")
   if (!res.ok) return null
@@ -102,9 +92,6 @@ export default function App() {
     const fresh = await fetchNotes()
     if (!fresh) return
     setNotes(fresh)
-    // Se mezcla una sola vez por entrada: las notas nuevas que lleguen después van al principio
-    const ids = fresh.map((note) => note.id)
-    setOrder((current) => current.some((id) => ids.includes(id)) ? current : shuffled(ids))
     setNotesLoaded(true)
   }, [])
 

@@ -60,12 +60,16 @@ export default function NoteGrid({notes, onOpen, lead, onReorder, onMenu}) {
     return place(heights, offsets);
   }, [heights, cols, sides, leadHeight]);
 
+  // El DOM se mantiene en un orden fijo (por id) y el lugar visual lo da solo la posición:
+  // si React reordenara los nodos, el navegador cortaría la transición y las tarjetas parpadearían
+  const stable = useMemo(() => notes.map((note, index) => ({note, index})).sort((a, b) => (a.note.id < b.note.id ? -1 : a.note.id > b.note.id ? 1 : 0)), [notes]);
+
   const grid = (
     <div ref={gridRef} style={{height: width > 0 ? Math.max(bottom, sides ? leadHeight : 0) : undefined}} className="relative mx-auto w-full max-w-(--grid-width)">
       {sides && width > 0 && (
         <div ref={leadRef} style={{position: "absolute", top: 0, left: columnWidth + GAP, width: (cols - 2) * columnWidth + (cols - 3) * GAP}} className="pb-8">{lead}</div>
       )}
-      {width > 0 && notes.map((note, index) => {
+      {width > 0 && stable.map(({note, index}) => {
         const {column, y} = positions[index];
         const layout = {x: column * (columnWidth + GAP), y, width: columnWidth, height: heights[index]};
         const state = drag?.note.id === note.id ? "dragging" : drag?.overId === note.id ? "target" : undefined;

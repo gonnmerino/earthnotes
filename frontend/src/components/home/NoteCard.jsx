@@ -12,7 +12,7 @@ const STATES = {
 };
 
 // `ghost` es la copia que sigue al puntero mientras se arrastra: no abre la nota ni se anima
-const EXPO = "cubic-bezier(0.16, 1, 0.3, 1)";
+const SPRING = "var(--ease-spring)";
 
 export default function NoteCard({note, index, layout, moving = false, onOpen, bind, state, ghost = false}) {
   const {t} = useI18n();
@@ -29,7 +29,8 @@ export default function NoteCard({note, index, layout, moving = false, onOpen, b
     width: layout.width,
     height: layout.height,
     transform: `translate(${layout.x}px, ${layout.y}px)`,
-    transition: moving ? `transform 600ms ${EXPO}, height 400ms ${EXPO}` : undefined,
+    // Misma velocidad y resorte que el panel de notas de la barra
+    transition: moving ? `transform 800ms ${SPRING}, height 800ms ${SPRING}` : undefined,
   };
   const cardStyle = {height: "100%", animationDelay: ghost ? undefined : `${delay}ms`};
   const entry = rise && !ghost ? "animate-rise" : "";
