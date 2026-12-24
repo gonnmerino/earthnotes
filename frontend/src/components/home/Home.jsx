@@ -85,7 +85,6 @@ export default function Home({sidebarOpen, onOpenSidebar, notes, order, onOrderC
         className={`flex ${entry} flex-col gap-4 max-lg:fixed max-lg:inset-x-3 max-lg:z-20 max-lg:mx-auto max-lg:max-w-[41.5rem] max-lg:flex-col-reverse max-lg:gap-2 max-lg:transition-[bottom] max-lg:duration-500 max-lg:ease-expo ${composing ? "max-lg:bottom-[calc(max(var(--keyboard),env(safe-area-inset-bottom))+0.75rem)]" : "max-lg:bottom-[calc(6.5rem+env(safe-area-inset-bottom))]"}`}
       >
         <Composer onResult={onResult} onNotesChanged={onNotesChanged} onFocusChange={changeFocus}/>
-        <ChangeIsland result={result} onResult={onResult} onOpenNote={onOpenNote} onOpenCalendar={onOpenCalendar} onUndone={onNotesChanged}/>
       </div>
     </div>
   );
@@ -99,6 +98,12 @@ export default function Home({sidebarOpen, onOpenSidebar, notes, order, onOrderC
         </div>
       </main>
       <NoteContextMenu menu={menu} onClose={closeMenu} onPin={togglePinned} onDelete={onDelete} onLeave={onLeave}/>
+      {/* Fuera del flujo: no empuja la grilla y queda por encima de las notas, abajo a la derecha */}
+      <div className="pointer-events-none fixed inset-x-3 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-50 flex justify-end lg:inset-x-auto lg:bottom-6 lg:right-6">
+        <div className="pointer-events-auto w-full max-w-sm">
+          <ChangeIsland result={result} onResult={onResult} onOpenNote={onOpenNote} onOpenCalendar={onOpenCalendar} onUndone={onNotesChanged}/>
+        </div>
+      </div>
     </>
   );
 }
