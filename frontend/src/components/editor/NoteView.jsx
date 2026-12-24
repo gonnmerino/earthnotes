@@ -8,9 +8,11 @@ import {isTransitioning} from "../../utils/viewTransition.js";
 import ShareMenu from "./ShareMenu.jsx";
 import TopBar from "../shell/TopBar.jsx";
 import CoverPicker from "./CoverPicker.jsx";
+import ArtistPicker from "./ArtistPicker.jsx";
+import NotePlayer from "./NotePlayer.jsx";
 import {useI18n} from "../../i18n/useI18n.js";
 
-function NoteEditor({note, changeName, changeContent, changeDescription, changeCover, saveTitle, onPersistedChange, focusEditor}) {
+function NoteEditor({note, changeName, changeContent, changeDescription, changeCover, changeArtist, saveTitle, onPersistedChange, focusEditor}) {
   const {t} = useI18n();
   const [ydoc] = useState(() => new Y.Doc());
   const titleText = ydoc.getText("title");
@@ -45,7 +47,7 @@ function NoteEditor({note, changeName, changeContent, changeDescription, changeC
   return (
     <>
       <header className="mb-8 flex flex-col sm:mb-12">
-        <div className={`flex gap-4 ${note.cover ? "items-start" : "items-center"}`}>
+        <div className="flex items-start gap-4">
           <CoverPicker note={note} isOwner={isOwner} onChange={changeCover}/>
           <div className={`flex min-w-0 flex-1 flex-col gap-2 ${note.cover ? "-mt-2" : ""}`}>
             <h1>
@@ -66,6 +68,8 @@ function NoteEditor({note, changeName, changeContent, changeDescription, changeC
               disabled={!isOwner}
               onChange={(e) => changeDescription(note.id, e.target.value)}
             />
+            <div className="print:hidden">{isOwner && <ArtistPicker note={note} onChange={changeArtist}/>}</div>
+            <NotePlayer noteId={note.id} artist={note.artist}/>
           </div>
         </div>
       </header>
@@ -92,12 +96,12 @@ const SAVE_LABELS = {
 
 const iconOnly = "max-sm:w-11 max-sm:px-0";
 
-export default function NoteView({sidebarOpen, onOpenSidebar, currentNote, focusEditor, changeName, changeContent, changeDescription, changeCover, saveTitle, saveStatus, onDelete, onLeave, onShare, shareInfo, onCloseShare, onMembersChanged}) {
+export default function NoteView({sidebarOpen, onOpenSidebar, currentNote, focusEditor, changeName, changeContent, changeDescription, changeCover, changeArtist, saveTitle, saveStatus, onDelete, onLeave, onShare, shareInfo, onCloseShare, onMembersChanged}) {
   const {t} = useI18n();
   const isOwner = !currentNote.shared_role;
   const [persisted, setPersisted] = useState(true);
   const [collabOpen, setCollabOpen] = useState(false);
-  const [rise] = useState(() => !isTransitioning());
+  const [rise, setRise] = useState(() => !isTransitioning());
   const saveState = saveStatus === "error" ? "error" : saveStatus === "saving" || !persisted ? "saving" : "saved";
   const saveLabel = SAVE_LABELS[saveState];
 
@@ -175,8 +179,9 @@ export default function NoteView({sidebarOpen, onOpenSidebar, currentNote, focus
       </TopBar>
 
       <main className={`flex-1 overflow-y-auto print:overflow-visible ${centerNote(sidebarOpen)}`}>
-        <article className={`mx-auto w-full max-w-[42.5rem] ${rise ? "animate-rise" : ""} px-6 pb-32 pt-4 print:animate-none print:pb-[20mm] print:pt-[8mm] print:[box-decoration-break:clone] print:[-webkit-box-decoration-break:clone]`}>
-          <NoteEditor key={currentNote.id} note={currentNote} changeName={changeName} changeContent={changeContent} changeDescription={changeDescription} changeCover={changeCover} saveTitle={saveTitle} onPersistedChange={setPersisted} focusEditor={focusEditor}/>
+        {/* Al terminar la entrada se quita la animación: mientras exista, el artículo crea un contexto propio y el reproductor fijo de la derecha no se ubica en la pantalla */}
+        <article onAnimationEnd={(event) => event.target === event.currentTarget && setRise(false)} className={`mx-auto w-full max-w-[42.5rem] ${rise ? "animate-rise" : ""} px-6 pb-32 pt-4 print:animate-none print:pb-[20mm] print:pt-[8mm] print:[box-decoration-break:clone] print:[-webkit-box-decoration-break:clone]`}>
+          <NoteEditor key={currentNote.id} note={currentNote} changeName={changeName} changeContent={changeContent} changeDescription={changeDescription} changeCover={changeCover} changeArtist={changeArtist} saveTitle={saveTitle} onPersistedChange={setPersisted} focusEditor={focusEditor}/>
         </article>
       </main>
     </div>

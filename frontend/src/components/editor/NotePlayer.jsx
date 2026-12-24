@@ -1,0 +1,120 @@
+import {useEffect, useRef, useState} from "react";
+import {apiFetch} from "../../utils/client.js";
+import {useI18n} from "../../i18n/useI18n.js";
+
+const VOLUME = 0.5;
+const FADE_IN_MS = 1500;
+const FADE_OUT_MS = 800;
+const FADE_STEP_MS = 50;
+
+// Reproductor de una canción aleatoria del artista de la nota (previews de 30 s de iTunes)
+export default function NotePlayer({noteId, artist}) {
+  const {t} = useI18n();
+  const audioRef = useRef(null);
+  const fadeRef = useRef(0);
+  const trackRef = useRef(null);
+  const [track, setTrack] = useState(null);
+  const [playing, setPlaying] = useState(false);
+  const [error, setError] = useState("");
+
+  const fade = (from, to, ms, done) => {
+    clearInterval(fadeRef.current);
+    const audio = audioRef.current;
+    if (!audio) return done?.();
+    const steps = Math.max(1, ms / FADE_STEP_MS);
+    let step = 0;
+    fadeRef.current = setInterval(() => {
+      step += 1;
+      audio.volume = Math.max(0, Math.min(1, from + ((to - from) * step) / steps));
+      if (step >= steps) {
+        clearInterval(fadeRef.current);
+        done?.();
+      }
+    }, FADE_STEP_MS);
+  };
+
+  const start = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.volume = 0;
+    try {
+      await audio.play();
+      setPlaying(true);
+      fade(0, VOLUME, FADE_IN_MS);
+    } catch {
+      // El navegador bloquea el audio hasta que el usuario toque algo
+      setPlaying(false);
+    }
+  };
+
+  const loadTrack = async () => {
+    const exclude = trackRef.current?.id ?? "";
+    const params = new URLSearchParams({artist: artist.name, exclude});
+    const res = await apiFetch(`/music/random?${params}`);
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setError(data.error ?? t("No se pudo cargar la música"));
+      return;
+    }
+    const next = await res.json();
+    setError("");
+    trackRef.current = next;
+    setTrack(next);
+    audioRef.current?.pause();
+    const audio = new Audio(next.preview);
+    audio.onended = () => loadTrack();
+    audioRef.current = audio;
+    await start();
+  };
+
+  // Al cambiar de nota o de artista: se apaga suave lo que suena y se busca otra canción
+  useEffect(() => {
+    if (!artist) return undefined;
+    trackRef.current = null;
+    loadTrack();
+    return () => {
+      const audio = audioRef.current;
+      fade(audio?.volume ?? 0, 0, FADE_OUT_MS, () => audio?.pause());
+      audioRef.current = null;
+      setPlaying(false);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [noteId, artist?.name]);
+
+  if (!artist) return null;
+
+  const toggle = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (playing) {
+      fade(audio.volume, 0, 300, () => audio.pause());
+      setPlaying(false);
+    } else {
+      start();
+    }
+  };
+
+  return (
+    // Fila compacta debajo del título; en pantallas muy anchas se convierte en un recuadro fijo a la derecha.
+    // Posición igual a la barra superior: borde derecho = px-6 (24px) y separación con los botones = gap-2 (8px) bajo su borde (barra h-16, botones h-11 centrados: bottom 54px)
+    <div className="print:hidden flex items-center gap-3 rounded-ui bg-tint p-2 pr-3 2xl:fixed 2xl:right-6 2xl:top-[62px] 2xl:w-56 2xl:flex-col 2xl:items-stretch 2xl:gap-3 2xl:p-3">
+      {track?.artwork ? (
+        <img src={track.artwork} alt="" className="size-10 shrink-0 rounded-ui object-cover 2xl:size-auto 2xl:aspect-square 2xl:w-full"/>
+      ) : (
+        <span className="size-10 shrink-0 rounded-ui bg-line 2xl:size-auto 2xl:aspect-square 2xl:w-full"/>
+      )}
+      <div className="min-w-0 flex-1 2xl:flex-none">
+        <p className="truncate text-sm font-bold text-ink">{error || track?.title || artist.name}</p>
+        <p className="truncate text-xs text-ink-faint">{artist.name} · {t("Vista previa de iTunes")}</p>
+      </div>
+      <div className="flex items-center gap-3 2xl:justify-between">
+        <button type="button" onClick={toggle} disabled={!track} aria-label={playing ? t("Pausar") : t("Reproducir")} className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-ink text-sm text-on-ink disabled:opacity-40">
+          {playing ? "❚❚" : "▶"}
+        </button>
+        <button type="button" onClick={() => loadTrack()} aria-label={t("Otra canción")} className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-ink-soft hover:bg-ink/[0.06]">
+          ↻
+        </button>
+      </div>
+    </div>
+  );
+}

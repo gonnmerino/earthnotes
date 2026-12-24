@@ -22,6 +22,11 @@ export const NotesEntity = new EntitySchema({
       type: 'boolean',
       default: false,
     },
+    // Artista elegido para la nota: { name } (el reproductor busca canciones por nombre)
+    artist: {
+      type: 'jsonb',
+      nullable: true,
+    },
     ydoc_state: {
       type: 'bytea',
       nullable: true,

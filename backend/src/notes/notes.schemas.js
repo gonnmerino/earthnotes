@@ -12,6 +12,7 @@ export const updateNoteSchema = z.object({
   content: z.string().optional(),
   description: z.string().max(300).optional(),
   is_pinned: z.boolean().optional(),
+  artist: z.object({ name: z.string().trim().min(1).max(100) }).nullable().optional(),
 });
 
 export const updateContentSchema = z.object({
