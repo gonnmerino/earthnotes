@@ -9,7 +9,7 @@ export default function Brand({alwaysName = false}) {
         </svg>
       </span>
       {/* En desktop el nombre ocupa el mismo alto que el logo (36 px, como la caja h-9); en móvil va más chico para no desbordar la barra lateral */}
-      <p className={`flex h-9 min-w-0 items-center truncate text-xl font-extrabold leading-none tracking-tight text-ink sm:text-[2.75rem] ${alwaysName ? "" : "max-sm:hidden"}`}>{brand.name}</p>
+      <p className={`flex h-9 min-w-0 items-center truncate text-xl font-extrabold leading-none tracking-tight text-ink sm:text-[1.2rem] ${alwaysName ? "" : "max-sm:hidden"}`}>{brand.name}</p>
     </div>
   );
 }

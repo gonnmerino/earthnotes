@@ -13,7 +13,6 @@ import { ChatModule } from './chat/chat.module';
 import { EventsModule } from './events/events.module';
 import { AdminModule } from './admin/admin.module';
 import { ImagesModule } from './images/images.module';
-import { MusicModule } from './music/music.module';
 
 @Module({
   imports: [
@@ -39,7 +38,6 @@ import { MusicModule } from './music/music.module';
     EventsModule,
     AdminModule,
     ImagesModule,
-    MusicModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -237,7 +237,6 @@ export default function App() {
       body: JSON.stringify({description})
     }))
   }
-  const changeArtist = (id, artist) => patchNote(id, {artist});
   const changeCover = (id, cover) => {
     setNotes((prev) => prev.map((note) => note.id === id ? {...note, cover} : note))
   }
@@ -352,7 +351,7 @@ export default function App() {
       <Sidebar open={sidebarOpen} view={view} notes={notes} activeId={activeNote} onClose={() => changeSidebar(false)} onSearch={openSearch} onSelect={handleActiveNote} onHome={goHome} onCalendar={openCalendar} onAdmin={openAdmin} onNewNote={handleNewNote} togglePinned={togglePinned} onRestore={restoreNote}/>
       <div className="relative flex min-w-0 flex-1 flex-col print:block">
         {currentNote ? (
-          <NoteView currentNote={currentNote} focusEditor={focusNoteId === currentNote.id} sidebarOpen={sidebarOpen} onOpenSidebar={openSidebar} onDelete={() => setNoteToDelete(currentNote)} onLeave={setNoteToLeave} onShare={shareNote} shareInfo={shareInfo} onCloseShare={() => setShareInfo(null)} onMembersChanged={syncNotes} changeName={changeName} changeContent={changeContent} changeDescription={changeDescription} changeCover={changeCover} changeArtist={changeArtist} saveTitle={saveTitle} saveStatus={saveStatus}/>
+          <NoteView currentNote={currentNote} focusEditor={focusNoteId === currentNote.id} sidebarOpen={sidebarOpen} onOpenSidebar={openSidebar} onDelete={() => setNoteToDelete(currentNote)} onLeave={setNoteToLeave} onShare={shareNote} shareInfo={shareInfo} onCloseShare={() => setShareInfo(null)} onMembersChanged={syncNotes} changeName={changeName} changeContent={changeContent} changeDescription={changeDescription} changeCover={changeCover} saveTitle={saveTitle} saveStatus={saveStatus}/>
         ) : calendarOpen ? (
           <Calendar sidebarOpen={sidebarOpen} onOpenSidebar={openSidebar}/>
         ) : (

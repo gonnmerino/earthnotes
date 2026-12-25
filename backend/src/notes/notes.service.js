@@ -107,7 +107,6 @@ export class NotesService {
           content: data.content,
           description: data.description,
           is_pinned: data.is_pinned,
-          artist: data.artist,
         },
       );
     } catch (error) {
