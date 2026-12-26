@@ -88,7 +88,7 @@ export default function Composer({onResult, onNotesChanged, onFocusChange}) {
     <>
       {/* Escritorio: campo relleno sin borde ni sombra, con el mismo foco que el resto de los inputs de la app.
           Mobile: flota sobre el contenido, así que usa el mismo vidrio que la barra inferior */}
-      <section className="relative flex flex-col gap-1 rounded-ui bg-tint p-3 transition-shadow duration-300 focus-within:ring-2 focus-within:ring-ink/15 max-lg:flex-row max-lg:items-center max-lg:gap-2 max-lg:border max-lg:border-line max-lg:bg-surface/70 max-lg:p-2 max-lg:shadow-lift max-lg:backdrop-blur-xl max-lg:backdrop-saturate-150 max-lg:focus-within:ring-0">
+      <section className={`relative flex flex-col gap-1 rounded-ui p-3 transition-[background-color,box-shadow] duration-500 ease-expo ${text ? "bg-surface shadow-soft" : "bg-tint"} focus-within:ring-2 focus-within:ring-ink/15 max-lg:flex-row max-lg:items-center max-lg:gap-2 max-lg:border max-lg:border-line max-lg:bg-surface/70 max-lg:p-2 max-lg:shadow-lift max-lg:backdrop-blur-xl max-lg:backdrop-saturate-150 max-lg:focus-within:ring-0`}>
         <textarea
           ref={inputRef}
           rows={1}

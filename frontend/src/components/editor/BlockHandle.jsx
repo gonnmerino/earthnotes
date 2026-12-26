@@ -27,6 +27,22 @@ function textLeft(editor, pos, node, fallback) {
   return element instanceof HTMLElement ? element.getBoundingClientRect().left : fallback;
 }
 
+// Posición de la línea de texto a la que apunta el puntero dentro del bloque. En una lista o una cita el borde
+// izquierdo del bloque cae sobre la sangría (sin texto) y ahí no hay línea que medir, así que se mira sobre el texto.
+function pointedLinePos(editor, pos, node, fallback, clientY) {
+  let start = null;
+  editor.state.doc.nodesBetween(pos, pos + node.nodeSize, (child, at) => {
+    if (start !== null) return false;
+    if (child.isTextblock) {
+      start = at + 1;
+      return false;
+    }
+  });
+  if (start === null) return fallback;
+  const hit = editor.view.posAtCoords({left: editor.view.coordsAtPos(start).left + 2, top: clientY});
+  return hit && hit.pos > pos && hit.pos < pos + node.nodeSize ? hit.pos : start;
+}
+
 // Alto y posición vertical de la línea a la que se alinea el handle. Un bloque sin texto (cita vacía,
 // imagen, separador) no tiene línea de la que medir, así que se usa el rectángulo del propio bloque.
 function lineBox(editor, pos, node, line) {
@@ -100,7 +116,7 @@ export default function BlockHandle({editor}) {
       const pos = $pos.before(1);
       const node = editor.state.doc.nodeAt(pos);
       if (!node) return;
-      const line = editor.view.coordsAtPos(hit.pos);
+      const line = editor.view.coordsAtPos(pointedLinePos(editor, pos, node, hit.pos, event.clientY));
       cancelHide();
       setTarget({pos, node, ...lineBox(editor, pos, node, line), left: textLeft(editor, pos, node, area.left)});
     };
