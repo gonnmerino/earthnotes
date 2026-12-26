@@ -35,7 +35,7 @@ export default function NoteGrid({notes, onOpen, lead, onReorder, onMenu}) {
   const columns = columnsFor(notes.length);
   const viewport = useViewportWidth();
   const cols = columnsAt(viewport, columns);
-  // En pantallas muy anchas el saludo va en el medio y las notas lo rodean; si no, va arriba
+  // En pantallas muy anchas el saludo va en el medio y las documentos lo rodean; si no, va arriba
   const sides = columns >= SIDES_FROM && viewport >= SIDES_VIEWPORT;
 
   const [gridRef, {width}] = useSize(true);
@@ -52,7 +52,7 @@ export default function NoteGrid({notes, onOpen, lead, onReorder, onMenu}) {
   }, [measured]);
 
   const columnWidth = width > 0 ? (width - GAP * (cols - 1)) / cols : 0;
-  // El alto depende del lugar en la grilla y no de la nota: al intercambiar dos notas el resto no se mueve
+  // El alto depende del lugar en la grilla y no del documento: al intercambiar dos documentos el resto no se mueve
   const count = notes.length;
   const heights = useMemo(() => Array.from({length: count}, (_, index) => slotHeight(index)), [count]);
   const {positions, bottom} = useMemo(() => {

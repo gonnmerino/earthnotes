@@ -20,11 +20,15 @@ import { renderCaret } from '../../utils/collabCaret.js'
 import {NoteImage} from "../../utils/noteImage.js"
 import { TableMinWidth } from '../../utils/tableMinWidth.js'
 import { covers, currentVector, vectorFromBase64 } from '../../utils/savedState.js'
+import { EmptyPlaceholder } from '../../utils/emptyPlaceholder.js'
+import BlockHandle from './BlockHandle.jsx'
+import { useI18n } from '../../i18n/useI18n.js'
 
 const OFFLINE_DELAY_MS = 4000
 
 function LiveEditor({provider, ydoc, noteId, content, status, readOnly, focusEditor, onContentChange, onUnsplash}) {
     const {user} = useAuth()
+    const {t} = useI18n()
     const seeded = useRef(false)
     const editor = useEditor({
         extensions: [
@@ -37,6 +41,7 @@ function LiveEditor({provider, ydoc, noteId, content, status, readOnly, focusEdi
             TableKit.configure({table: {resizable: true}}),
             TableMinWidth,
             NoteImage.configure({noteId, onUnsplash}),
+            EmptyPlaceholder.configure({text: t("Escribí / para ver los comandos…")}),
             Collaboration.configure({document: ydoc}),
             CollaborationCaret.configure({provider, render: renderCaret, user: {name: user.name, avatar_id: user.avatar_id, clientId: provider.awareness.clientID}}),
         ],
@@ -66,6 +71,7 @@ function LiveEditor({provider, ydoc, noteId, content, status, readOnly, focusEdi
                 <>
                     <BubbleToolbar editor={editor}/>
                     <TableContextMenu editor={editor}/>
+                    {!readOnly && <BlockHandle editor={editor}/>}
                 </>
             )}
         </>

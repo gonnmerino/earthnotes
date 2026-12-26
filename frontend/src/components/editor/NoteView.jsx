@@ -44,14 +44,15 @@ function NoteEditor({note, changeName, changeContent, changeDescription, changeC
 
   return (
     <>
-      <header className="mb-8 flex flex-col sm:mb-12">
+      {/* Impreso: bloque de título formal (título, subtítulo y una línea fina), sin la miniatura de portada */}
+      <header className="mb-8 flex flex-col sm:mb-12 print:mb-6 print:border-b print:border-ink/25 print:pb-5">
         <div className="flex items-start gap-4">
           <CoverPicker note={note} isOwner={isOwner} onChange={changeCover}/>
-          <div className={`flex min-w-0 flex-1 flex-col gap-2 ${note.cover ? "-mt-2" : ""}`}>
+          <div className={`flex min-w-0 flex-1 flex-col gap-2 ${note.cover ? "-mt-2 print:mt-0" : ""}`}>
             <h1>
               <textarea
                 rows={1}
-                className={`${pageTitle} block w-full resize-none overflow-hidden border-none bg-transparent outline-none field-sizing-content placeholder:text-ink-faint disabled:bg-transparent`}
+                className={`${pageTitle} block w-full resize-none overflow-hidden border-none bg-transparent outline-none field-sizing-content placeholder:text-ink-faint disabled:bg-transparent print:text-[24pt]! print:leading-[1.15] print:tracking-tight`}
                 placeholder={t("Sin título")}
                 value={title}
                 disabled={readOnly || status === "syncing"}
@@ -60,8 +61,8 @@ function NoteEditor({note, changeName, changeContent, changeDescription, changeC
               />
             </h1>
             <input
-              className={`w-full border-none bg-transparent text-base font-semibold text-ink-faint outline-none placeholder:text-ink-faint disabled:bg-transparent`}
-              placeholder={t("Describí para qué sirve esta nota")}
+              className={`w-full border-none bg-transparent text-base font-semibold text-ink-faint outline-none placeholder:text-ink-faint disabled:bg-transparent print:text-[11pt] print:font-medium print:text-ink-soft`}
+              placeholder={t("Describí para qué sirve este documento")}
               value={note.description ?? ""}
               disabled={!isOwner}
               onChange={(e) => changeDescription(note.id, e.target.value)}
@@ -92,7 +93,7 @@ const SAVE_LABELS = {
 
 const iconOnly = "max-sm:w-11 max-sm:px-0";
 
-export default function NoteView({sidebarOpen, onOpenSidebar, currentNote, focusEditor, changeName, changeContent, changeDescription, changeCover, saveTitle, saveStatus, onDelete, onLeave, onShare, shareInfo, onCloseShare, onMembersChanged}) {
+export default function NoteView({sidebarOpen, onOpenSidebar, currentNote, focusEditor, changeName, changeContent, changeDescription, changeCover, saveTitle, saveStatus, onDelete, onLeave, onShare, shareInfo, onCloseShare, onMembersChanged, aiEdit, onUndoAiEdit, onDismissAiEdit}) {
   const {t} = useI18n();
   const isOwner = !currentNote.shared_role;
   const [persisted, setPersisted] = useState(true);
@@ -123,7 +124,7 @@ export default function NoteView({sidebarOpen, onOpenSidebar, currentNote, focus
     closeMenus();
     await Promise.all([...document.images].map((image) => image.decode().catch(() => {})));
     const previousTitle = document.title;
-    document.title = currentNote.title || t("Nota");
+    document.title = currentNote.title || t("Documento");
     try {
       window.print();
     } finally {
@@ -148,7 +149,7 @@ export default function NoteView({sidebarOpen, onOpenSidebar, currentNote, focus
             <Icon name="download"/><span className="max-sm:hidden">PDF</span>
           </button>
           {!isOwner && (
-            <button type="button" aria-label={t("Salir de la nota")} onClick={() => onLeave(currentNote)} className={`${btnSoft} ${iconOnly}`}>
+            <button type="button" aria-label={t("Salir del documento")} onClick={() => onLeave(currentNote)} className={`${btnSoft} ${iconOnly}`}>
               <Icon name="logout"/><span className="max-sm:hidden">{t("Salir")}</span>
             </button>
           )}
@@ -175,6 +176,18 @@ export default function NoteView({sidebarOpen, onOpenSidebar, currentNote, focus
       </TopBar>
 
       <main className={`flex-1 overflow-y-auto print:overflow-visible ${centerNote(sidebarOpen)}`}>
+        {aiEdit && (
+          <div className="mx-auto w-full max-w-[42.5rem] px-6 pt-4 print:hidden">
+            <div role="status" className="flex items-center gap-3 rounded-ui bg-tint py-2 pl-4 pr-2 text-ink-soft">
+              <Icon name="check" size={16}/>
+              <p className="min-w-0 flex-1 truncate text-sm font-semibold">{t("El asistente editó este documento")}</p>
+              <button type="button" onClick={onUndoAiEdit} className={`${btnSoft} h-8 px-3 text-xs`}>{t("Deshacer")}</button>
+              <button type="button" aria-label={t("Cerrar")} onClick={onDismissAiEdit} className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-ui text-ink-faint transition-colors duration-300 hover:bg-ink/[0.06] hover:text-ink">
+                <Icon name="close" size={16}/>
+              </button>
+            </div>
+          </div>
+        )}
         {/* Al terminar la entrada se quita la animación: para que el artículo no conserve una transformación activa */}
         <article onAnimationEnd={(event) => event.target === event.currentTarget && setRise(false)} className={`mx-auto w-full max-w-[42.5rem] ${rise ? "animate-rise" : ""} px-6 pb-32 pt-4 print:animate-none print:pb-[20mm] print:pt-[8mm] print:[box-decoration-break:clone] print:[-webkit-box-decoration-break:clone]`}>
           <NoteEditor key={currentNote.id} note={currentNote} changeName={changeName} changeContent={changeContent} changeDescription={changeDescription} changeCover={changeCover} saveTitle={saveTitle} onPersistedChange={setPersisted} focusEditor={focusEditor}/>

@@ -87,7 +87,7 @@ export default function AuthPage() {
                 role="tab"
                 aria-selected={mode === value}
                 onClick={() => selectMode(value)}
-                className={`h-11 flex-1 cursor-pointer rounded-ui text-sm font-bold transition-all duration-500 ease-expo active:scale-95 active:duration-100 ${mode === value ? "bg-surface text-ink shadow-soft" : "text-ink-soft hover:text-ink"}`}
+                className={`h-11 flex-1 cursor-pointer rounded-ui text-sm font-bold transition-[transform,scale,color,background-color,box-shadow] duration-500 ease-expo active:scale-95 active:duration-100 ${mode === value ? "bg-surface text-ink shadow-soft" : "text-ink-soft hover:text-ink"}`}
               >
                 {t(label)}
               </button>
@@ -100,7 +100,7 @@ export default function AuthPage() {
                 {isLogin ? t("Bienvenido") : t("Empecemos")}
               </h1>
               <p className="text-base text-ink-soft">
-                {isLogin ? t("Entrá para seguir con tus notas y tu calendario.") : t("Creá tu cuenta para guardar tus notas.")}
+                {isLogin ? t("Entrá para seguir con tus documentos y tu calendario.") : t("Creá tu cuenta para guardar tus documentos.")}
               </p>
             </div>
           </div>

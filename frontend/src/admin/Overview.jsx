@@ -35,7 +35,7 @@ function NotesChart({days}) {
     <section className={`${card} lg:col-span-2`}>
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className={sectionLabel}>Notas creadas</p>
+          <p className={sectionLabel}>Documentos creadas</p>
           <p className="mt-1 text-sm font-semibold text-ink-faint">Últimos 14 días</p>
         </div>
         <p className="text-2xl font-extrabold tracking-tight text-ink">{total}</p>
@@ -48,7 +48,7 @@ function NotesChart({days}) {
           <div
             key={day}
             tabIndex={0}
-            aria-label={`${dayLabel(day)}: ${plural(count, "nota", "notas")}`}
+            aria-label={`${dayLabel(day)}: ${plural(count, "documento", "documentos")}`}
             className="group/bar relative flex h-full flex-1 items-end outline-none"
           >
             <div
@@ -56,7 +56,7 @@ function NotesChart({days}) {
               className={`w-full rounded-t-sm transition-opacity duration-300 group-hover/chart:opacity-25 group-hover/bar:opacity-100 group-focus/bar:opacity-100 ${count === 0 ? "bg-line" : "bg-ink"}`}
             />
             <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-ui border border-line bg-surface px-3 py-2 text-xs shadow-lift group-hover/bar:block group-focus/bar:block">
-              <p className="font-bold text-ink">{plural(count, "nota", "notas")}</p>
+              <p className="font-bold text-ink">{plural(count, "documento", "documentos")}</p>
               <p className="font-semibold text-ink-faint">{dayLabel(day)}</p>
             </div>
           </div>
@@ -83,7 +83,7 @@ function TopUsers({users}) {
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline justify-between gap-3">
                 <p className="truncate text-sm font-bold text-ink">{user.name}</p>
-                <p className="shrink-0 text-xs font-semibold text-ink-faint">{plural(user.notes, "nota", "notas")}</p>
+                <p className="shrink-0 text-xs font-semibold text-ink-faint">{plural(user.notes, "documento", "documentos")}</p>
               </div>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-tint">
                 <div style={{width: `${(user.notes / max) * 100}%`}} className="h-full rounded-full bg-ink"/>
@@ -97,13 +97,13 @@ function TopUsers({users}) {
 }
 
 const ACTIVITY = {
-  note_created: {icon: "notebook", text: () => "creó una nota"},
-  note_trashed: {icon: "trash", text: () => "envió una nota a la papelera"},
-  note_shared: {icon: "share", text: (item) => `compartió una nota como ${item.detail === "editor" ? "editor" : "lector"}`},
+  note_created: {icon: "notebook", text: () => "creó un documento"},
+  note_trashed: {icon: "trash", text: () => "envió un documento a la papelera"},
+  note_shared: {icon: "share", text: (item) => `compartió un documento como ${item.detail === "editor" ? "editor" : "lector"}`},
   collaboration: {icon: "userPlus", text: (item) => `empezó a colaborar con ${item.detail}`},
   event_created: {icon: "calendar", text: () => "creó un evento"},
   app_connected: {icon: "link", text: () => "conectó una app"},
-  assistant_edit: {icon: "task", text: () => "usó el asistente en una nota"},
+  assistant_edit: {icon: "task", text: () => "usó el asistente en un documento"},
   user_banned: {icon: "close", text: () => "fue suspendido"},
 }
 
@@ -172,8 +172,8 @@ export default function Overview() {
       {data && (
         <div className="grid animate-rise gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Tile featured label="Usuarios" icon="users" value={data.users} detail={`${plural(data.admins, "administrador", "administradores")} · ${plural(data.banned, "suspendido", "suspendidos")}`}/>
-          <Tile label="Notas" icon="notebook" value={data.notes} detail={`${data.trashed_notes} en la papelera`}/>
-          <Tile label="Colaboraciones" icon="share" value={data.collaborations} detail={`${plural(data.shared_notes, "nota compartida", "notas compartidas")}`}/>
+          <Tile label="Documentos" icon="notebook" value={data.notes} detail={`${data.trashed_notes} en la papelera`}/>
+          <Tile label="Colaboraciones" icon="share" value={data.collaborations} detail={`${plural(data.shared_notes, "documento compartido", "documentos compartidas")}`}/>
           <NotesChart days={data.notesByDay}/>
           <TopUsers users={data.topUsers}/>
           <Activity items={data.activity} fresh={fresh}/>

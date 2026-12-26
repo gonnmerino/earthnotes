@@ -4,14 +4,14 @@ import {isTransitioning, originOf} from "../../utils/viewTransition.js";
 import {useI18n} from "../../i18n/useI18n.js";
 import NotePreview from "./NotePreview.jsx";
 
-const card = "group relative flex w-full cursor-pointer flex-col overflow-hidden rounded-ui text-left transition-all duration-500 ease-expo hover:-translate-y-1 hover:shadow-lift active:scale-[0.97] active:duration-100 [-webkit-touch-callout:none] select-none";
+const card = "group relative flex w-full cursor-pointer flex-col overflow-hidden rounded-ui text-left transition-[transform,scale,box-shadow] duration-500 ease-expo hover:-translate-y-1 hover:shadow-lift active:scale-[0.97] active:duration-100 [-webkit-touch-callout:none] select-none";
 
 const STATES = {
   dragging: "!scale-[0.97] opacity-30",
   target: "outline-2 outline-offset-4 outline-ink/50 !scale-[1.02]",
 };
 
-// `ghost` es la copia que sigue al puntero mientras se arrastra: no abre la nota ni se anima
+// `ghost` es la copia que sigue al puntero mientras se arrastra: no abre el documento ni se anima
 const MOVE_EASE = "var(--ease-expo)"; // sin rebote: la curva spring sobrepasa el destino
 
 export default function NoteCard({note, index, layout, moving = false, onOpen, bind, state, ghost = false}) {
@@ -29,7 +29,7 @@ export default function NoteCard({note, index, layout, moving = false, onOpen, b
     width: layout.width,
     height: layout.height,
     transform: `translate(${layout.x}px, ${layout.y}px)`,
-    // Misma velocidad y curva suave que el panel de notas de la barra
+    // Misma velocidad y curva suave que el panel de documentos de la barra
     transition: moving ? `transform 800ms ${MOVE_EASE}, height 800ms ${MOVE_EASE}` : undefined,
   };
   const cardStyle = {height: "100%", animationDelay: ghost ? undefined : `${delay}ms`};

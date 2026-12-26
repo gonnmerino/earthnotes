@@ -8,7 +8,7 @@ const SCROLL_STEP_PX = 14;
 
 const noteIdAt = (x, y) => document.elementFromPoint(x, y)?.closest("[data-note-id]")?.dataset.noteId;
 
-// Arrastrar para ordenar las notas de Hoy y menú contextual (clic derecho).
+// Arrastrar para ordenar las documentos de Hoy y menú contextual (clic derecho).
 // Mientras se arrastra solo se marca el destino; el orden cambia al soltar (las tarjetas se animan solas al cambiar de lugar).
 export function useNoteDrag({gridRef, notes, onReorder, onMenu}) {
   const [drag, setDrag] = useState(null);

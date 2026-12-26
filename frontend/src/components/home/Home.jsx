@@ -25,7 +25,7 @@ const moment = (t) => {
 
 const updatedAt = (note) => Date.parse(note.updated_at) || 0;
 
-// Primero las fijadas; dentro de cada grupo, el orden que eligió el usuario. Las notas nuevas (sin lugar guardado) van al principio.
+// Primero las fijadas; dentro de cada grupo, el orden que eligió el usuario. Las documentos nuevas (sin lugar guardado) van al principio.
 const arrange = (notes, order) => {
   const rank = new Map(order.map((id, index) => [id, index]));
   return [...notes].sort((a, b) => {
@@ -93,12 +93,12 @@ export default function Home({sidebarOpen, onOpenSidebar, notes, order, onOrderC
     <>
       <TopBar sidebarOpen={sidebarOpen} onOpenSidebar={onOpenSidebar}/>
       <main className={`flex-1 overflow-y-auto ${centerHome(sidebarOpen)}`}>
-        <div style={{"--grid-width": gridWidth(sorted.length)}} className="mx-auto flex w-full max-w-[calc(max(var(--grid-width),41.5rem)+3rem)] flex-col gap-8 px-6 pb-32 pt-4 max-lg:pb-60 sm:gap-12">
+        <div style={{"--grid-width": gridWidth(sorted.length)}} className="mx-auto flex w-full max-w-[calc(max(var(--grid-width),41.5rem)+4rem)] flex-col gap-8 px-10 pb-32 pt-8 max-lg:pb-60 sm:gap-12">
           {sorted.length > 0 ? <NoteGrid notes={sorted} onOpen={openNote} lead={lead} onReorder={reorder} onMenu={setMenu}/> : lead}
         </div>
       </main>
       <NoteContextMenu menu={menu} onClose={closeMenu} onPin={togglePinned} onDelete={onDelete} onLeave={onLeave}/>
-      {/* Fuera del flujo: no empuja la grilla y queda por encima de las notas, abajo a la derecha */}
+      {/* Fuera del flujo: no empuja la grilla y queda por encima de las documentos, abajo a la derecha */}
       <div className="pointer-events-none fixed inset-x-3 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-50 flex justify-end lg:inset-x-auto lg:bottom-6 lg:right-6">
         <div className="pointer-events-auto w-full max-w-sm">
           <ChangeIsland result={result} onResult={onResult} onOpenNote={onOpenNote} onOpenCalendar={onOpenCalendar} onUndone={onNotesChanged}/>

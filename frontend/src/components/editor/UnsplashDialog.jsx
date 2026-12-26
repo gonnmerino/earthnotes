@@ -102,7 +102,7 @@ export default function UnsplashDialog({onPick, onClose}) {
                   disabled={Boolean(picking)}
                   aria-label={photo.alt || t("Foto de {author}", {author: photo.author})}
                   style={{backgroundColor: photo.color}}
-                  className={`group relative block aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-ui transition-all duration-500 ease-expo hover:scale-[1.02] active:scale-95 active:duration-100 disabled:cursor-default ${picking === photo.id ? "animate-pulse" : ""} ${picking && picking !== photo.id ? "opacity-40" : ""}`}
+                  className={`group relative block aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-ui transition-[transform,scale,color,background-color,box-shadow] duration-500 ease-expo hover:scale-[1.02] active:scale-95 active:duration-100 disabled:cursor-default ${picking === photo.id ? "animate-pulse" : ""} ${picking && picking !== photo.id ? "opacity-40" : ""}`}
                 >
                   <img src={photo.thumb} alt="" loading="lazy" className="size-full object-cover"/>
                   <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/50 to-transparent px-3 pb-2 pt-6 text-left text-xs font-semibold text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">{photo.author}</span>

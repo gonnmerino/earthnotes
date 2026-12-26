@@ -298,6 +298,14 @@
     border-radius: var(--radius-ui);
   }
 
+  .tiptap p.is-empty-placeholder::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: var(--color-ink-faint);
+    pointer-events: none;
+  }
+
   .tiptap img.ProseMirror-selectednode,
   .tiptap [data-resize-container].ProseMirror-selectednode img {
     outline: 2px solid var(--color-ink);
@@ -565,6 +573,36 @@
   .column-resize-handle,
   [data-resize-handle] {
     display: none;
+  }
+
+  /* Tipografía de papel: cuerpo de 11 pt con interlineado de documento, en negro y con títulos proporcionados.
+     En pantalla el texto es más grande y de aire más amplio, que en una hoja se ve infantil */
+  .tiptap {
+    font-size: 11pt;
+    line-height: 1.55;
+    color: var(--color-ink);
+  }
+
+  .tiptap > * + * {
+    margin-top: 3.5mm;
+  }
+
+  .tiptap h1,
+  .tiptap h2,
+  .tiptap h3 {
+    line-height: 1.25;
+    margin-top: 7mm;
+  }
+
+  .tiptap h1 { font-size: 18pt; }
+  .tiptap h2 { font-size: 14pt; }
+  .tiptap h3 { font-size: 12pt; }
+
+  .tiptap blockquote {
+    font-size: 12pt;
+    line-height: 1.5;
+    font-weight: 600;
+    border-left-width: 2px;
   }
 
   .tiptap thead {

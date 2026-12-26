@@ -73,6 +73,25 @@ export const ITEMS = [
   },
 
   {
+    group: "Plantillas", title: "Plantilla de reunión", icon: "list", description: "Fecha, participantes, temas y próximos pasos",
+    command: cmd((c) => c.insertContent(
+      "<h2>Reunión</h2><p><strong>Fecha:</strong> </p><p><strong>Participantes:</strong> </p><h3>Temas</h3><ul><li><p></p></li></ul><h3>Próximos pasos</h3><ul><li><p></p></li></ul>"
+    ))
+  },
+  {
+    group: "Plantillas", title: "Plantilla de informe", icon: "file", description: "Resumen, hallazgos y conclusiones",
+    command: cmd((c) => c.insertContent(
+      "<h2>Informe</h2><h3>Resumen</h3><p></p><h3>Hallazgos</h3><ul><li><p></p></li></ul><h3>Conclusiones</h3><p></p>"
+    ))
+  },
+  {
+    group: "Plantillas", title: "Plantilla de idea", icon: "Aa", description: "Problema, propuesta y primer paso",
+    command: cmd((c) => c.insertContent(
+      "<h2>Idea</h2><p><strong>Problema:</strong> </p><p><strong>Propuesta:</strong> </p><p><strong>Primer paso:</strong> </p>"
+    ))
+  },
+
+  {
     group: "Formato", title: "Negrita", icon: "B", description: "Texto en negrita",
     command: cmd((c) => c.toggleBold())
   },

@@ -94,7 +94,7 @@ export default function Users() {
                 <p className="truncate text-xs text-ink-faint">{item.email ?? "Sin correo asociado"}</p>
               </div>
               <p className="text-xs font-semibold text-ink-faint">
-                {plural(item.notes, "nota", "notas")} · {plural(item.collaborators, "colaborador", "colaboradores")}
+                {plural(item.notes, "documento", "documentos")} · {plural(item.collaborators, "colaborador", "colaboradores")}
               </p>
               {item.role === "admin" && <span className={`${badge} bg-ink text-on-ink`}>Admin</span>}
               {item.banned_at && <span className={`${badge} bg-red-600/10 text-red-600`}>Suspendido</span>}
@@ -115,7 +115,7 @@ export default function Users() {
         danger={banning}
         title={banning ? `¿Suspender a ${target.name}?` : `¿Reactivar a ${target?.name}?`}
         message={banning
-          ? "No podrá iniciar sesión ni usar la app, ni sus conexiones externas, hasta que lo reactives. Sus notas se conservan."
+          ? "No podrá iniciar sesión ni usar la app, ni sus conexiones externas, hasta que lo reactives. Sus documentos se conservan."
           : "Podrá volver a iniciar sesión y usar la app con normalidad."}
         confirmLabel={banning ? "Suspender" : "Reactivar"}
         onConfirm={confirm}

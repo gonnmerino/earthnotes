@@ -29,8 +29,8 @@ function Member({member, dimmed}) {
         <p className="truncate text-xs text-ink-faint">{member.email ?? "Sin correo asociado"}</p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        {member.editors > 0 && <span className={chip}>{plural(member.editors, "nota como editor", "notas como editor")}</span>}
-        {member.readers > 0 && <span className={chip}>{plural(member.readers, "nota como lector", "notas como lector")}</span>}
+        {member.editors > 0 && <span className={chip}>{plural(member.editors, "documento como editor", "documentos como editor")}</span>}
+        {member.readers > 0 && <span className={chip}>{plural(member.readers, "documento como lector", "documentos como lector")}</span>}
         <span className="w-24 text-right text-xs font-semibold text-ink-faint max-sm:w-auto">{shortDate(member.since)}</span>
       </div>
     </li>
@@ -52,8 +52,8 @@ function Owner({owner}) {
           <p className="truncate text-xs text-ink-faint">{owner.email ?? "Sin correo asociado"}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {blocked && <span className={`${badge} bg-red-600/10 text-red-600`}>Notas inaccesibles</span>}
-          <span className={chip}>{plural(owner.notes, "nota compartida", "notas compartidas")}</span>
+          {blocked && <span className={`${badge} bg-red-600/10 text-red-600`}>Documentos inaccesibles</span>}
+          <span className={chip}>{plural(owner.notes, "documento compartido", "documentos compartidas")}</span>
           <span className={chip}>{plural(owner.members.length, "colaborador", "colaboradores")}</span>
         </div>
       </div>

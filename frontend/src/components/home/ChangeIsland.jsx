@@ -28,7 +28,7 @@ export default function ChangeIsland({result, onResult, onOpenNote, onOpenCalend
   if (!result) return null;
 
   if (empty) {
-    return <p role="status" className="mx-auto w-fit animate-island rounded-ui bg-surface px-4 py-2 text-sm font-semibold text-ink-faint shadow-soft ring-1 ring-line">{t("No anoté nada en tus notas.")}</p>;
+    return <p role="status" className="mx-auto w-fit animate-island rounded-ui bg-surface px-4 py-2 text-sm font-semibold text-ink-faint shadow-soft ring-1 ring-line">{t("No anoté nada en tus documentos.")}</p>;
   }
 
   const undo = async (change) => {
@@ -79,7 +79,7 @@ export default function ChangeIsland({result, onResult, onOpenNote, onOpenCalend
             <div className="min-w-0 flex-1 basis-32">
               <p className="truncate text-sm font-bold">{change.type === "calendar" ? t("Calendario") : change.title || t("Sin título")}</p>
               <p className="truncate text-xs font-semibold text-ink-faint">
-                {change.undone ? t("Cambio deshecho") : `${change.created ? `${t("Nota nueva")} · ` : ""}${change.lines.map((line) => line.startsWith(REMOVED) ? `${t("Quitó:")} ${line.slice(REMOVED.length)}` : line).join(" · ")}`}
+                {change.undone ? t("Cambio deshecho") : `${change.created ? `${t("Documento nuevo")} · ` : ""}${change.lines.map((line) => line.startsWith(REMOVED) ? `${t("Quitó:")} ${line.slice(REMOVED.length)}` : line).join(" · ")}`}
               </p>
             </div>
             {!change.undone && (

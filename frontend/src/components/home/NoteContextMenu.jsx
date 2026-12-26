@@ -1,12 +1,15 @@
 import {useEffect, useLayoutEffect, useRef} from "react";
 import {createPortal} from "react-dom";
-import {menuItem, menuSurface, menuTitle} from "../../utils/menuStyles.js";
+import {btnDanger, btnSoft, glass, sectionLabel} from "../../utils/menuStyles.js";
 import {useI18n} from "../../i18n/useI18n.js";
-import MenuIcon from "../../ui/MenuIcon.jsx";
 
 const EDGE_GAP = 8;
 
-// Menú del clic derecho sobre una nota de Hoy
+// Mismo lenguaje que los popovers de Compartir y Colaborar: vidrio, etiqueta de sección y botones de la app
+const action = `${btnSoft} w-full justify-start`;
+const danger = `${btnDanger} w-full justify-start`;
+
+// Menú del clic derecho sobre una nota (Hoy, barra lateral y dock)
 export default function NoteContextMenu({menu, onClose, onPin, onDelete, onLeave}) {
   const {t} = useI18n();
   const menuRef = useRef(null);
@@ -56,28 +59,29 @@ export default function NoteContextMenu({menu, onClose, onPin, onDelete, onLeave
     <div
       ref={menuRef}
       role="menu"
-      aria-label={t("Acciones de la nota")}
+      aria-label={t("Acciones del documento")}
       onContextMenu={(event) => event.preventDefault()}
       style={{position: "fixed", left: menu.x, top: menu.y, zIndex: 999}}
-      className={`${menuSurface} w-60`}
+      className={`${glass} w-64 rounded-ui p-4 text-ink animate-sheet`}
     >
-      {isOwner ? (
-        <>
-          <button type="button" role="menuitem" onClick={run((target) => onPin(target.id, !target.is_pinned))} className={menuItem}>
-            <MenuIcon icon="pin"/>
-            <span className={menuTitle}>{note.is_pinned ? t("Desfijar") : t("Fijar")}</span>
+      <p className={`${sectionLabel} mb-3 px-1`}>{t("Documento")}</p>
+      <p className="mb-3 truncate px-1 text-sm font-bold text-ink">{note.title || t("Sin título")}</p>
+      <div className="flex flex-col gap-2">
+        {isOwner ? (
+          <>
+            <button type="button" role="menuitem" onClick={run((target) => onPin(target.id, !target.is_pinned))} className={action}>
+              {note.is_pinned ? t("Desfijar") : t("Fijar")}
+            </button>
+            <button type="button" role="menuitem" onClick={run(onDelete)} className={danger}>
+              {t("Eliminar")}
+            </button>
+          </>
+        ) : (
+          <button type="button" role="menuitem" onClick={run(onLeave)} className={danger}>
+            {t("Salir del documento")}
           </button>
-          <button type="button" role="menuitem" onClick={run(onDelete)} className={`${menuItem} hover:bg-red-600/10`}>
-            <MenuIcon icon="trash" className="bg-red-600/10 text-red-600"/>
-            <span className={`${menuTitle} text-red-600`}>{t("Eliminar")}</span>
-          </button>
-        </>
-      ) : (
-        <button type="button" role="menuitem" onClick={run(onLeave)} className={`${menuItem} hover:bg-red-600/10`}>
-          <MenuIcon icon="logout" className="bg-red-600/10 text-red-600"/>
-          <span className={`${menuTitle} text-red-600`}>{t("Salir de la nota")}</span>
-        </button>
-      )}
+        )}
+      </div>
     </div>,
     document.body,
   );

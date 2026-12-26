@@ -22,8 +22,8 @@ export default function ShareMenu({link, role, onClose}) {
       <p className={`${sectionLabel} mb-2`}>{isReader ? t("Enlace de lectura") : t("Enlace de colaboración")}</p>
       <p className="mb-3 text-sm text-ink-soft">
         {isReader
-          ? t("Quien tenga el enlace puede leer la nota sin iniciar sesión.")
-          : t("Quien tenga el enlace y una cuenta puede editar la nota.")}
+          ? t("Quien tenga el enlace puede leer el documento sin iniciar sesión.")
+          : t("Quien tenga el enlace y una cuenta puede editar el documento.")}
       </p>
       <div className="flex items-center justify-end gap-2">
         <button type="button" onClick={onClose} className={btnSoft}>

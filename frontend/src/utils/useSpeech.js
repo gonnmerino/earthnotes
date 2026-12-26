@@ -139,12 +139,15 @@ function startVosk({prefix, onText, onReady, onEnd, onError}) {
     loadModel(),
     navigator.mediaDevices.getUserMedia({audio: {channelCount: 1, echoCancellation: true, noiseSuppression: true}}),
   ])
-    .then(([model, media]) => {
+    .then(async ([model, media]) => {
       if (finished || stopping) {
         media.getTracks().forEach((track) => track.stop());
         return;
       }
       stream = media;
+      // Sin esto el contexto puede quedar suspendido: el indicador dice que escucha pero no llega audio
+      await context.resume().catch(() => {});
+      if (context.state !== "running") throw Object.assign(new Error("AudioContext suspendido"), {name: "SuspendedError"});
       recognizer = new model.KaldiRecognizer(context.sampleRate);
       recognizer.on("partialresult", (message) => {
         if (!message.result.partial) return;
@@ -193,7 +196,11 @@ export function useSpeech(onTranscript) {
     const handlers = {
       prefix,
       onText: (text) => callbackRef.current(text),
-      onError: setError,
+      onError: (message) => {
+        // Si Vosk falló, se olvida la preferencia para volver a probar el motor nativo la próxima vez
+        if (message === FAILED) localStorage.removeItem(ENGINE_KEY);
+        setError(message);
+      },
       onEnd: () => {
         if (activeRef.current !== session) return;
         activeRef.current = null;

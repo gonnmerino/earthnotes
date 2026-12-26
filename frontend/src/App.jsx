@@ -32,7 +32,7 @@ const saveSidebarPref = (open) => {
   }
 }
 
-// Orden que eligió el usuario al arrastrar las notas: vive en la base de datos, así es el mismo en todos sus dispositivos
+// Orden que eligió el usuario al arrastrar las documentos: vive en la base de datos, así es el mismo en todos sus dispositivos
 async function fetchOrder() {
   try {
     const res = await apiFetch("/notes/order")
@@ -59,7 +59,7 @@ export default function App() {
   const activeNote = noteMatch?.params.id;
   const calendarOpen = calendarMatch !== null;
   const [notesLoaded, setNotesLoaded] = useState(false);
-  // La app no se pinta hasta terminar la primera carga: así no aparece vacía y luego se rearma con las notas
+  // La app no se pinta hasta terminar la primera carga: así no aparece vacía y luego se rearma con las documentos
   const [booted, setBooted] = useState(false);
   const [notes, setNotes] = useState([]);
   const [order, setOrder] = useState([]);
@@ -75,6 +75,26 @@ export default function App() {
   const [requestSent, setRequestSent] = useState(false);
   const [shareInfo, setShareInfo] = useState(null);
   const [chatResult, setChatResult] = useState(null);
+  // Cambios del asistente por nota abierta: quedan marcados en el documento hasta que se descartan o se deshacen
+  const [aiEdits, setAiEdits] = useState({});
+  const changeChatResult = useCallback((value) => {
+    const next = typeof value === "function" ? value(chatResult) : value;
+    setChatResult(next);
+    setAiEdits((prev) => {
+      const updated = {...prev};
+      for (const change of next?.changes ?? []) {
+        if (change.type === "calendar") continue;
+        if (change.undone) delete updated[change.note_id];
+        else updated[change.note_id] = {batchId: next.batch_id, type: change.type, created: change.created};
+      }
+      return updated;
+    });
+  }, [chatResult]);
+  const dismissAiEdit = useCallback((noteId) => setAiEdits((prev) => {
+    const updated = {...prev};
+    delete updated[noteId];
+    return updated;
+  }), []);
   const [sidebarOpen, setSidebarOpen] = useState(() => isDesktop() && readSidebarPref());
   const [searchOpen, setSearchOpen] = useState(false);
   const [composing, setComposing] = useState(false);
@@ -290,10 +310,22 @@ export default function App() {
   }
 
 
+  const undoAiEdit = useCallback(async (noteId) => {
+    const edit = aiEdits[noteId];
+    if (!edit) return;
+    const res = await apiFetch("/chat/undo", {
+      method: "POST",
+      body: JSON.stringify({type: edit.type, note_id: noteId, batch_id: edit.batchId, created: edit.created}),
+    });
+    if (!res.ok) return;
+    dismissAiEdit(noteId);
+    loadNotes();
+  }, [aiEdits, dismissAiEdit, loadNotes]);
+
   const handleNewNote = async () => {
     const res = await apiFetch("/notes", {
       method: "POST",
-      body: JSON.stringify({title: "", content: t("Nueva nota")})
+      body: JSON.stringify({title: "", content: ""})
     })
     if (!res.ok) return
 
@@ -348,21 +380,21 @@ export default function App() {
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-paper text-left text-ink print:block print:h-auto print:overflow-visible">
-      <Sidebar open={sidebarOpen} view={view} notes={notes} activeId={activeNote} onClose={() => changeSidebar(false)} onSearch={openSearch} onSelect={handleActiveNote} onHome={goHome} onCalendar={openCalendar} onAdmin={openAdmin} onNewNote={handleNewNote} togglePinned={togglePinned} onRestore={restoreNote}/>
+      <Sidebar open={sidebarOpen} view={view} notes={notes} activeId={activeNote} onClose={() => changeSidebar(false)} onSearch={openSearch} onSelect={handleActiveNote} onHome={goHome} onCalendar={openCalendar} onAdmin={openAdmin} onNewNote={handleNewNote} togglePinned={togglePinned} onRestore={restoreNote} onDelete={setNoteToDelete} onLeave={setNoteToLeave}/>
       <div className="relative flex min-w-0 flex-1 flex-col print:block">
         {currentNote ? (
-          <NoteView currentNote={currentNote} focusEditor={focusNoteId === currentNote.id} sidebarOpen={sidebarOpen} onOpenSidebar={openSidebar} onDelete={() => setNoteToDelete(currentNote)} onLeave={setNoteToLeave} onShare={shareNote} shareInfo={shareInfo} onCloseShare={() => setShareInfo(null)} onMembersChanged={syncNotes} changeName={changeName} changeContent={changeContent} changeDescription={changeDescription} changeCover={changeCover} saveTitle={saveTitle} saveStatus={saveStatus}/>
+          <NoteView currentNote={currentNote} focusEditor={focusNoteId === currentNote.id} sidebarOpen={sidebarOpen} onOpenSidebar={openSidebar} onDelete={() => setNoteToDelete(currentNote)} onLeave={setNoteToLeave} onShare={shareNote} shareInfo={shareInfo} onCloseShare={() => setShareInfo(null)} onMembersChanged={syncNotes} changeName={changeName} changeContent={changeContent} changeDescription={changeDescription} changeCover={changeCover} saveTitle={saveTitle} saveStatus={saveStatus} aiEdit={aiEdits[currentNote.id]} onUndoAiEdit={() => undoAiEdit(currentNote.id)} onDismissAiEdit={() => dismissAiEdit(currentNote.id)}/>
         ) : calendarOpen ? (
           <Calendar sidebarOpen={sidebarOpen} onOpenSidebar={openSidebar}/>
         ) : (
-          <Home onComposing={setComposing} sidebarOpen={sidebarOpen} onOpenSidebar={openSidebar} notes={notes} order={order} onOrderChange={changeOrder} togglePinned={togglePinned} onDelete={setNoteToDelete} onLeave={setNoteToLeave} result={chatResult} onResult={setChatResult} onNotesChanged={loadNotes} onOpenNote={handleActiveNote} onOpenCalendar={openCalendar}/>
+          <Home onComposing={setComposing} sidebarOpen={sidebarOpen} onOpenSidebar={openSidebar} notes={notes} order={order} onOrderChange={changeOrder} togglePinned={togglePinned} onDelete={setNoteToDelete} onLeave={setNoteToLeave} result={chatResult} onResult={changeChatResult} onNotesChanged={loadNotes} onOpenNote={handleActiveNote} onOpenCalendar={openCalendar}/>
         )}
-        <Dock visible={!sidebarOpen && !composing} view={view} notes={notes} activeId={activeNote} onOpenSidebar={openSidebar} onHome={goHome} onCalendar={openCalendar} onAdmin={openAdmin} onSearch={openSearch} onNewNote={handleNewNote} onSelect={handleActiveNote} onRestore={restoreNote} togglePinned={togglePinned}/>
+        <Dock visible={!sidebarOpen && !composing} view={view} notes={notes} activeId={activeNote} onOpenSidebar={openSidebar} onHome={goHome} onCalendar={openCalendar} onAdmin={openAdmin} onSearch={openSearch} onNewNote={handleNewNote} onSelect={handleActiveNote} onRestore={restoreNote} togglePinned={togglePinned} onDelete={setNoteToDelete} onLeave={setNoteToLeave}/>
       </div>
       {searchOpen && <SearchDialog notes={notes} onSelect={(id) => handleActiveNote(id, true)} onClose={() => setSearchOpen(false)}/>}
       <ConfirmDialog
         open={noteToDelete !== null}
-        title={t("¿Eliminar nota?")}
+        title={t("¿Eliminar documento?")}
         message={t("\"{title}\" se enviará a la papelera.", {title: noteToDelete?.title || t("Sin título")})}
         confirmLabel={t("Eliminar")}
         onConfirm={confirmDelete}
@@ -370,7 +402,7 @@ export default function App() {
       />
       <ConfirmDialog
         open={noteToLeave !== null}
-        title={t("¿Salir de la nota?")}
+        title={t("¿Salir del documento?")}
         message={t("Dejarás de ver \"{title}\". El dueño puede volver a invitarte.", {title: noteToLeave?.title || t("Sin título")})}
         confirmLabel={t("Salir")}
         onConfirm={leaveNote}
@@ -379,7 +411,7 @@ export default function App() {
       <ConfirmDialog
         open={requestSent}
         title={t("Solicitud enviada")}
-        message={t("El dueño te quitó el acceso a esta nota. Le mandamos una solicitud: cuando la acepte, la nota va a aparecer en tu lista.")}
+        message={t("El dueño te quitó el acceso a este documento. Le mandamos una solicitud: cuando la acepte, el documento va a aparecer en tu lista.")}
         confirmLabel={t("Entendido")}
         cancelLabel={null}
         onConfirm={() => setRequestSent(false)}

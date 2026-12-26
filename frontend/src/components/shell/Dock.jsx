@@ -1,4 +1,5 @@
 import {useCallback, useRef, useState} from "react";
+import NoteContextMenu from "../home/NoteContextMenu.jsx";
 import {useAuth} from "../../auth/AuthContext.jsx";
 import {glass, menuTitle, navItem, navItemActive} from "../../utils/menuStyles.js";
 import Icon from "../../ui/Icon.jsx";
@@ -12,13 +13,17 @@ const row = "flex h-11 w-full cursor-pointer items-center gap-3 rounded-ui px-4 
 
 const item =`${navItem} max-lg:h-16 max-lg:min-w-0 max-lg:flex-1 max-lg:flex-col max-lg:justify-center max-lg:gap-1 max-lg:px-0 max-lg:text-[11px]`;
 
-export default function Dock({visible, view, notes, activeId, onOpenSidebar, onHome, onCalendar, onAdmin, onSearch, onNewNote, onSelect, onRestore, togglePinned}) {
+export default function Dock({visible, view, notes, activeId, onOpenSidebar, onHome, onCalendar, onAdmin, onSearch, onNewNote, onSelect, onRestore, togglePinned, onDelete, onLeave}) {
   const {user, logout} = useAuth()
   const {t} = useI18n()
   const [panel, setPanel] = useState(null)
+  const [menu, setMenu] = useState(null)
+  const closeMenu = useCallback(() => setMenu(null), [])
   const [trashOpen, setTrashOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [origin, setOrigin] = useState(0)
+  // Las notas del dock se montan recién la primera vez que se abre: no pagan su render mientras no se usan
+  const [notesMounted, setNotesMounted] = useState(false)
   const notesButton = useRef(null)
 
   const closePanel = () => setPanel(null)
@@ -26,6 +31,7 @@ export default function Dock({visible, view, notes, activeId, onOpenSidebar, onH
   const openNotes = () => {
     const button = notesButton.current
     setOrigin(button.offsetLeft + button.offsetWidth / 2)
+    setNotesMounted(true)
     setPanel("notes")
   }
   const hoverNotes = (e) => e.pointerType === "mouse" && openNotes()
@@ -75,8 +81,8 @@ export default function Dock({visible, view, notes, activeId, onOpenSidebar, onH
           </div>
         )}
         <div inert={!notesOpen} className={`absolute inset-x-0 bottom-full pb-2 ${notesOpen ? "" : "pointer-events-none"}`}>
-        <div role="dialog" aria-label={t("Notas")} style={{transformOrigin: `${origin}px 100%`}} className={`${glass} !bg-surface/90 flex max-h-[min(30rem,60dvh)] flex-col rounded-ui p-3 will-change-transform transition-[opacity,translate,scale] ${sheet}`}>
-              <DockNotes notes={notes} activeId={activeId} notesOpen={notesOpen} onPick={pick} togglePinned={togglePinned}/>
+        <div role="dialog" aria-label={t("Documentos")} style={{transformOrigin: `${origin}px 100%`}} className={`${glass} !bg-surface/90 flex max-h-[min(30rem,60dvh)] flex-col rounded-ui p-3 will-change-transform transition-[opacity,translate,scale] ${sheet}`}>
+              {notesMounted && <DockNotes notes={notes} activeId={activeId} notesOpen={notesOpen} onPick={pick} onMenu={setMenu} togglePinned={togglePinned}/>}
               <div style={stagger(notes.length + 2)} className={`mt-3 shrink-0 ${reveal}`}>
                 <button type="button" onClick={run(() => setTrashOpen(true))} className={row}>
                   <Icon name="trash"/>
@@ -97,7 +103,7 @@ export default function Dock({visible, view, notes, activeId, onOpenSidebar, onH
             <Icon name="sun"/>{t("Hoy")}
           </button>
           <button ref={notesButton} type="button" onClick={clickNotes} onPointerEnter={hoverNotes} aria-expanded={notesOpen} className={`${item} ${notesOpen ? navItemActive : ""}`}>
-            <Icon name="notebook"/>{t("Notas")}
+            <Icon name="notebook"/>{t("Documentos")}
           </button>
           <button type="button" onPointerEnter={leaveNotes} onClick={run(onCalendar)} className={`${item} ${view === "calendar" ? navItemActive : ""}`}>
             <Icon name="calendar"/>{t("Calendario")}
@@ -107,11 +113,12 @@ export default function Dock({visible, view, notes, activeId, onOpenSidebar, onH
             <kbd className="rounded-ui bg-ink/[0.06] px-2 py-1 text-xs font-bold text-ink-faint max-lg:hidden">Ctrl Space</kbd>
           </button>
           <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-ink/10 max-lg:hidden"/>
-          <button type="button" onPointerEnter={leaveNotes} onClick={run(onNewNote)} aria-label={t("Nueva nota")} className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-ui bg-ink text-on-ink transition-all duration-500 ease-expo hover:scale-110 active:scale-90 active:duration-100 max-lg:mx-1 max-lg:h-14 max-lg:w-11">
+          <button type="button" onPointerEnter={leaveNotes} onClick={run(onNewNote)} aria-label={t("Nuevo documento")} className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-ui bg-ink text-on-ink transition-[transform,scale,color,background-color,box-shadow] duration-500 ease-expo hover:scale-110 active:scale-90 active:duration-100 max-lg:mx-1 max-lg:h-14 max-lg:w-11">
             <Icon name="plus"/>
           </button>
         </nav>
       </div>
+      <NoteContextMenu menu={menu} onClose={closeMenu} onPin={togglePinned} onDelete={onDelete} onLeave={onLeave}/>
       <TrashDialog open={trashOpen} onClose={() => setTrashOpen(false)} onRestore={onRestore}/>
       <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)}/>
     </>

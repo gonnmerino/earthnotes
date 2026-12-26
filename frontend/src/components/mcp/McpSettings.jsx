@@ -85,7 +85,7 @@ function CopyBlock({label, value}) {
           type="button"
           onClick={copy}
           aria-label={copied ? t("Copiado") : t("Copiar")}
-          className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-ui bg-surface text-ink-soft shadow-soft transition-all duration-500 ease-expo hover:text-ink active:scale-90 active:duration-100"
+          className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-ui bg-surface text-ink-soft shadow-soft transition-[transform,scale,color,background-color,box-shadow] duration-500 ease-expo hover:text-ink active:scale-90 active:duration-100"
         >
           <Icon name={copied ? "check" : "copy"}/>
         </button>
@@ -141,7 +141,7 @@ export default function McpSettings() {
       <header>
         <h3 className="mb-3 text-2xl font-extrabold tracking-tight text-ink">{t("Conectar una app")}</h3>
         <p className="max-w-xl text-base text-ink-soft">
-          {t("Usá tus notas desde tu app de inteligencia artificial favorita.")}
+          {t("Usá tus documentos desde tu app de inteligencia artificial favorita.")}
         </p>
       </header>
 
@@ -218,7 +218,7 @@ export default function McpSettings() {
       <ConfirmDialog
         open={tokenToRevoke !== null}
         title={t("¿Desconectar app?")}
-        message={t("\"{name}\" dejará de tener acceso a tus notas.", {name: tokenToRevoke?.name})}
+        message={t("\"{name}\" dejará de tener acceso a tus documentos.", {name: tokenToRevoke?.name})}
         confirmLabel={t("Desconectar")}
         danger
         onConfirm={revokeToken}

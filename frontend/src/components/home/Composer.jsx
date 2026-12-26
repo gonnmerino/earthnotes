@@ -36,6 +36,8 @@ export default function Composer({onResult, onNotesChanged, onFocusChange}) {
     const input = inputRef.current;
     input.style.height = "auto";
     input.style.height = `${input.scrollHeight}px`;
+    // Solo aparece la barra de scroll cuando el texto ya no entra en el alto máximo
+    input.style.overflowY = input.scrollHeight > input.clientHeight + 1 ? "auto" : "hidden";
   }, [text]);
 
   const send = async () => {
@@ -84,7 +86,9 @@ export default function Composer({onResult, onNotesChanged, onFocusChange}) {
 
   return (
     <>
-      <section className="relative flex flex-col gap-1 rounded-ui bg-surface p-3 shadow-soft ring-1 ring-line transition-all duration-500 ease-expo focus-within:shadow-lift focus-within:ring-ink/10 max-lg:flex-row max-lg:items-center max-lg:gap-2 max-lg:p-2 max-lg:shadow-lift">
+      {/* Escritorio: campo relleno sin borde ni sombra, con el mismo foco que el resto de los inputs de la app.
+          Mobile: flota sobre el contenido, así que usa el mismo vidrio que la barra inferior */}
+      <section className="relative flex flex-col gap-1 rounded-ui bg-tint p-3 transition-shadow duration-300 focus-within:ring-2 focus-within:ring-ink/15 max-lg:flex-row max-lg:items-center max-lg:gap-2 max-lg:border max-lg:border-line max-lg:bg-surface/70 max-lg:p-2 max-lg:shadow-lift max-lg:backdrop-blur-xl max-lg:backdrop-saturate-150 max-lg:focus-within:ring-0">
         <textarea
           ref={inputRef}
           rows={1}
@@ -94,9 +98,9 @@ export default function Composer({onResult, onNotesChanged, onFocusChange}) {
           onKeyDown={onKeyDown}
           onFocus={() => onFocusChange?.(true)}
           onBlur={() => onFocusChange?.(false)}
-          aria-label={t("Contale a tus notas lo que pasó o lo que se viene")}
+          aria-label={t("Contale a tus documentos lo que pasó o lo que se viene")}
           placeholder={t("¿Qué querés anotar?")}
-          className="block max-h-48 min-h-10 w-full resize-none border-none bg-transparent px-3 py-2 text-base leading-6 text-ink outline-none placeholder:text-ink-faint max-lg:max-h-32 max-lg:min-h-11 max-lg:min-w-0 max-lg:flex-1 max-lg:px-3 max-lg:py-2.5"
+          className="block max-h-48 min-h-10 w-full resize-none border-none bg-transparent px-3 py-2 text-base leading-6 text-ink outline-none placeholder:text-ink-faint max-lg:text-[15px] max-lg:max-h-32 max-lg:min-h-11 max-lg:min-w-0 max-lg:flex-1 max-lg:px-3 max-lg:py-2.5"
         />
         <div className="flex items-center justify-between gap-3 max-lg:contents">
           <p className="pl-3 text-xs font-semibold text-ink-faint max-lg:hidden">{t("Enter para enviar · Shift + Enter para otra línea")}</p>
@@ -108,7 +112,7 @@ export default function Composer({onResult, onNotesChanged, onFocusChange}) {
             disabled={pending}
             aria-label={speech.listening || speech.preparing ? t("Dejar de dictar") : t("Dictar por voz")}
             aria-pressed={speech.listening || speech.preparing}
-            className={`${press} grid size-11 shrink-0 cursor-pointer place-items-center rounded-ui disabled:cursor-default disabled:opacity-30 bg-ink text-on-ink ${speech.listening || speech.preparing ? "animate-pulse ring-4 ring-ink/20" : ""}`}
+            className={`${press} grid size-11 shrink-0 cursor-pointer place-items-center rounded-ui disabled:cursor-default disabled:opacity-30 ${speech.listening || speech.preparing ? "animate-pulse bg-ink text-on-ink ring-4 ring-ink/20" : "bg-ink/[0.06] text-ink-soft hover:bg-ink/10 hover:text-ink"}`}
           >
             <Icon name="mic"/>
           </button>

@@ -11,7 +11,7 @@ import {useI18n} from "../../i18n/useI18n.js";
 const MAX_VISIBLE = 3;
 const PERIOD_ORDER = {mañana: "09:00", tarde: "15:00", noche: "21:00"};
 
-const navButton = "grid h-11 cursor-pointer place-items-center rounded-ui px-4 text-sm font-bold text-ink-soft transition-all duration-500 ease-expo hover:bg-surface hover:text-ink active:scale-90 active:duration-100";
+const navButton = "grid h-11 cursor-pointer place-items-center rounded-ui px-4 text-sm font-bold text-ink-soft transition-[transform,scale,color,background-color,box-shadow] duration-500 ease-expo hover:bg-surface hover:text-ink active:scale-90 active:duration-100";
 
 const pad = (value) => String(value).padStart(2, "0");
 const toKey = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
@@ -197,7 +197,7 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
   return (
     <>
       <TopBar sidebarOpen={sidebarOpen} onOpenSidebar={onOpenSidebar}/>
-      <div className="flex min-w-0 flex-1 flex-col items-start gap-6 overflow-y-auto px-6 pb-32 pt-2 xl:flex-row">
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-6 overflow-y-auto px-10 pb-32 pt-8 xl:flex-row">
         <section className="flex w-full min-w-0 flex-1 animate-rise flex-col gap-4">
           <header className="flex flex-wrap items-center gap-4">
             <h1 className={pageTitle}>
@@ -260,7 +260,7 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
                               e.stopPropagation();
                               viewEvent(event);
                             }}
-                            className={`flex h-7 w-full min-w-0 cursor-pointer items-center gap-1 rounded-ui px-3 text-left text-xs font-bold transition-all duration-500 ease-expo hover:scale-105 active:scale-95 active:duration-100 ${selected ? "bg-ink text-on-ink" : "bg-tint text-ink"}`}
+                            className={`flex h-7 w-full min-w-0 cursor-pointer items-center gap-1 rounded-ui px-3 text-left text-xs font-bold transition-[transform,scale,color,background-color,box-shadow] duration-500 ease-expo hover:scale-105 active:scale-95 active:duration-100 ${selected ? "bg-ink text-on-ink" : "bg-tint text-ink"}`}
                           >
                             {whenOf(event) && <span className={`shrink-0 font-semibold ${selected ? "text-on-ink/70" : "text-ink-soft"}`}>{whenText(event, t)}</span>}
                             <span className="truncate">{event.title}</span>
@@ -301,7 +301,7 @@ export default function Calendar({sidebarOpen, onOpenSidebar}) {
                   <button
                     type="button"
                     onClick={() => viewOnMobile(event)}
-                    className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-ui bg-tint px-4 text-left text-sm font-bold text-ink transition-all duration-500 ease-expo active:scale-95 active:duration-100"
+                    className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-ui bg-tint px-4 text-left text-sm font-bold text-ink transition-[transform,scale,color,background-color,box-shadow] duration-500 ease-expo active:scale-95 active:duration-100"
                   >
                     {whenOf(event) && <span className="shrink-0 font-semibold text-ink-soft">{whenText(event, t)}</span>}
                     <span className="truncate">{event.title}</span>

@@ -145,7 +145,7 @@ export default function EventSidebar({form, mode, onChange, onSave, onEdit, onDe
                   disabled={Boolean(form.time)}
                   aria-pressed={active}
                   onClick={() => onChange({period: active ? "" : period})}
-                  className={`h-11 flex-1 cursor-pointer rounded-ui text-sm font-bold capitalize transition-all duration-500 ease-expo active:scale-90 active:duration-100 disabled:cursor-default disabled:opacity-40 ${active ? "bg-surface text-ink shadow-soft" : "text-ink-soft hover:text-ink"}`}
+                  className={`h-11 flex-1 cursor-pointer rounded-ui text-sm font-bold capitalize transition-[transform,scale,color,background-color,box-shadow] duration-500 ease-expo active:scale-90 active:duration-100 disabled:cursor-default disabled:opacity-40 ${active ? "bg-surface text-ink shadow-soft" : "text-ink-soft hover:text-ink"}`}
                 >
                   {t(period)}
                 </button>

@@ -57,7 +57,7 @@ export default function CollaborateMenu({noteId, link, onMembersChanged, onClose
   return (
     <Popover onClose={onClose}>
       <p className={`${sectionLabel} mb-2`}>{t("Colaborar")}</p>
-      <p className="mb-3 text-sm text-ink-soft">{t("Quien tenga el enlace y una cuenta puede editar la nota.")}</p>
+      <p className="mb-3 text-sm text-ink-soft">{t("Quien tenga el enlace y una cuenta puede editar el documento.")}</p>
       <button type="button" onClick={copy} disabled={!link} className={`${btnPrimary} w-full`}>
         {!link ? t("Generando enlace…") : copied ? t("Enlace copiado") : t("Copiar enlace")}
       </button>

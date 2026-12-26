@@ -62,7 +62,7 @@ export const NotesEntity = new EntitySchema({
       name: 'UQ_notes_user_title_active',
       columns: ['user', 'title'],
       unique: true,
-      where: '"deleted_at" IS NULL',
+      where: '"deleted_at" IS NULL AND "title" <> \'\'',
     },
   ],
 });

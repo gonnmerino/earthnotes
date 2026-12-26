@@ -65,7 +65,7 @@ export default function TrashDialog({open, onClose, onRestore}) {
         <div className="p-6">
           <p className={`${sectionLabel} mb-3`}>{t("Papelera")}</p>
           <h2 id="trash-title" className={`${dialogTitle} mb-4`}>
-            {t("Notas eliminadas")}
+            {t("Documentos eliminados")}
           </h2>
 
           {trashed.length === 0 ? (<p className="py-6 text-center text-sm text-ink-faint">{t("La papelera está vacía")}</p>) : (

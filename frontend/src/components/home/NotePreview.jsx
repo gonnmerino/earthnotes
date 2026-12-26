@@ -1,4 +1,4 @@
-import {useLayoutEffect, useMemo, useRef, useState} from "react";
+import {memo, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {htmlOf} from "../../utils/noteHtml.js";
 import {useI18n} from "../../i18n/useI18n.js";
 
@@ -6,7 +6,7 @@ const SCALE = 0.5;
 
 const FADE = "[mask-image:linear-gradient(to_bottom,#000_calc(100%-2rem),transparent)]";
 
-export default function NotePreview({note}) {
+export default memo(function NotePreview({note}) {
   const {t} = useI18n();
   const box = useRef(null);
   const [width, setWidth] = useState(0);
@@ -30,4 +30,4 @@ export default function NotePreview({note}) {
       </div>
     </div>
   );
-}
+});

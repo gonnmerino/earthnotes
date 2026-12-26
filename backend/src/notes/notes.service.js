@@ -74,7 +74,8 @@ export class NotesService {
   }
 
   async createNote(userId, data) {
-    const title = await this.nextAvailableTitle(userId, data.title || 'Titulo');
+    // Sin título queda vacío: el frontend muestra el placeholder y varios documentos pueden no tener título
+    const title = data.title ? await this.nextAvailableTitle(userId, data.title) : '';
     return this.notesRepository.save({
       id: randomUUID(),
       title,

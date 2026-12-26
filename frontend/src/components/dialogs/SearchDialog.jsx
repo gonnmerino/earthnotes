@@ -41,7 +41,7 @@ export default function SearchDialog({notes, onSelect, onClose}) {
       ref={dialogRef}
       onCancel={handleCancel}
       onClick={handleBackdropClick}
-      aria-label={t("Buscar notas")}
+      aria-label={t("Buscar documentos")}
       className={`${glass} mx-auto mt-[8vh] mb-auto w-[calc(100%-1.5rem)] max-w-xl rounded-ui p-2 text-ink backdrop:bg-ink/30 backdrop:backdrop-blur-sm open:animate-sheet sm:mt-[15vh]`}
     >
       <div className="flex items-center gap-3 px-4 text-ink-faint">
@@ -54,8 +54,8 @@ export default function SearchDialog({notes, onSelect, onClose}) {
             setActive(0);
           }}
           onKeyDown={handleKeyDown}
-          placeholder={t("Buscar en tus notas")}
-          aria-label={t("Buscar en tus notas")}
+          placeholder={t("Buscar en tus documentos")}
+          aria-label={t("Buscar en tus documentos")}
           className="h-16 w-full bg-transparent text-xl font-semibold text-ink outline-none placeholder:text-ink-faint"
         />
       </div>
@@ -77,7 +77,7 @@ export default function SearchDialog({notes, onSelect, onClose}) {
           ))}
         </ul>
       ) : (
-        <p className="border-t border-line px-4 py-6 text-center text-sm text-ink-faint">{t("No hay notas que coincidan")}</p>
+        <p className="border-t border-line px-4 py-6 text-center text-sm text-ink-faint">{t("No hay documentos que coincidan")}</p>
       )}
     </dialog>
   );

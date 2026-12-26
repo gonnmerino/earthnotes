@@ -71,7 +71,7 @@ export default function CoverPicker({note, isOwner, onChange}) {
   };
 
   return (
-    <div className={`relative shrink-0 ${cover ? "" : "print:hidden"}`}>
+    <div className="relative shrink-0 print:hidden">
       <input ref={inputRef} type="file" accept={IMAGE_ACCEPT} onChange={handleFile} className="hidden"/>
       <button
         type="button"
