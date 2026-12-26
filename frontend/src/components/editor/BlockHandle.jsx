@@ -115,6 +115,27 @@ export default function BlockHandle({editor}) {
     };
   }, [editor, menuOpen, cancelHide, hideLater]);
 
+  // El menú de acciones se cierra al hacer clic en cualquier otro lado o con Escape
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOutside = (event) => {
+      if (event.target instanceof Element && event.target.closest("[data-block-handle]")) return;
+      setMenuOpen(false);
+      setTarget(null);
+    };
+    const closeOnEscape = (event) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      setTarget(null);
+    };
+    document.addEventListener("pointerdown", closeOutside, true);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside, true);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [menuOpen]);
+
   // Mientras dura el arrastre, toda la columna del documento acepta el bloque, no solo el renglón de texto
   const startDrag = (event, pos, node) => {
     event.dataTransfer.effectAllowed = "move";
